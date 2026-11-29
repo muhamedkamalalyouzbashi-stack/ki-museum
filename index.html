@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Museum</title>
+<style>
+/* VOICE: freundlich, klar, für 10- bis 14-Jährige; kurze Sätze, keine Fachsprache ohne Erklärung.
+   IDEA: ein kleiner Museumssaal; jedes Exponat ist ein Plakat mit Lampe, die beim richtigen Quiz angeht.
+   PICTURE: die begehbare 3D-Halle füllt den Bildschirm; Infotafel als Karte darüber.
+   COLOUR and TYPE: kalkweiße Wände, Eichenboden, kräftige Plakatfarben; Systemschrift ohne Fremd-Server.
+   LAYOUT: Halle bildschirmfüllend, Leiste oben, Navigation unten; Liste als gleichwertige Alternative. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#121214);--card:light-dark(#ffffff,#1d1d21);--ink:light-dark(#18181b,#f2f0ec);--soft:light-dark(#5b5a57,#b3b0aa);--line:light-dark(#e4dfd6,#34343a);--acc:#ff6a3d;--ok:#1f7a4d;--bad:#c2362b;--gold:#e0a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:fixed;inset:0 0 auto;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px max(3vw,12px);background:linear-gradient(rgba(20,18,16,.55),rgba(20,18,16,0));color:#fff;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand b{display:block;font-size:22px;line-height:1.1}
+.brand span{font-size:14px;opacity:.85}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.pill[aria-pressed=true]{background:#fff;color:#18181b}
+#b-ton[aria-pressed]{background:rgba(255,255,255,.16);color:#fff}
+.lights{font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:#ffcf5a;box-shadow:0 0 10px #ffcf5a}
+.star{color:#ffd66e}
+#hall{position:fixed;inset:0}
+#hall canvas{display:block;width:100%;height:100%;touch-action:none}
+.nav{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center}
+.nav .pill{background:rgba(24,22,20,.72)}
+.nav .gold{background:var(--gold);color:#18181b;font-weight:700}
+.hint{position:fixed;left:0;right:0;bottom:76px;z-index:4;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .6s}
+.bubble{position:fixed;left:0;top:0;z-index:6;max-width:min(280px,72vw);padding:10px 14px;border-radius:16px;background:#fff;color:#18181b;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .25s}
+.bubble.on{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.bubble b{color:var(--acc)}
+body.list .bubble{display:none}
+.panel{position:fixed;z-index:10;right:16px;top:84px;bottom:16px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 24px));transition:transform .35s ease}
+.panel.open{transform:none}
+.panel header{padding:18px 20px 14px;color:#fff;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.panel h2{margin:0;font-size:28px;line-height:1.1;text-wrap:balance}
+.panel .nr{font-size:14px;opacity:.9}
+.panel .nr .star{color:#fff;letter-spacing:2px;margin-left:6px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;line-height:1}
+.body{padding:18px 20px 22px;overflow-y:auto}
+.body p{margin:0 0 14px}
+.merke{border-radius:12px;padding:12px 14px;background:light-dark(#fff4d6,#3a3220);margin:0 0 18px}
+.merke b{display:block;font-size:14px;color:light-dark(#8a5a00,#ffcf5a)}
+.quiz h3{margin:0 0 10px;font-size:19px;line-height:1.3}
+.ans{display:block;width:100%;text-align:left;min-height:48px;margin:0 0 8px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:16px}
+.ans:hover{border-color:var(--soft)}
+.ans.right{border-color:var(--ok);background:light-dark(#e3f4ea,#173326)}
+.ans.wrong{border-color:var(--bad);background:light-dark(#fbe5e2,#3a1c19)}
+.fb{min-height:24px;margin:6px 0 0;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.pager{display:flex;gap:8px;margin-top:16px}
+.pager button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent}
+/* Spiele */
+.game{border:2px dashed var(--line);border-radius:14px;padding:14px;margin:0 0 18px}
+.g-tag{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+.game p{margin:0 0 10px}
+.g-card{text-align:center;margin:6px 0 10px}
+.g-card i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+.g-row{display:flex;gap:8px;flex-wrap:wrap}
+.g-btn{flex:1;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:17px}
+.g-btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.g-mem{margin-top:10px;font-size:14px;color:var(--soft)}
+.g-chip{display:inline-block;padding:2px 10px;border-radius:12px;background:light-dark(#eef0ff,#262a40);color:var(--ink);margin:4px 4px 0 0}
+.g-chip.bad{background:light-dark(#fbe5e2,#3a1c19)}
+.g-test{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:8px 0 12px}
+.g-test div{border-radius:12px;border:2px solid var(--line);padding:6px 2px;font-size:13px;transition:border-color .2s}
+.g-test i{display:block;font-style:normal;font-size:36px}
+.g-test span,.g-test b{display:block;overflow-wrap:anywhere;hyphens:auto}
+.g-test .right{border-color:var(--ok)}.g-test .wrong{border-color:var(--bad)}
+.g-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.g-pic{padding:6px;border-radius:14px;border:3px solid var(--line);background:#fff;color:#18181b;font-weight:700}
+.g-pic canvas{display:block;width:100%;height:auto;border-radius:8px}
+.g-pic.right{border-color:var(--ok)}.g-pic.wrong{border-color:var(--bad)}
+.g-goal{border-radius:12px;padding:10px 12px;margin:0 0 10px;background:light-dark(#eef0ff,#262a40)}
+.g-goal b{display:block;font-size:13px;color:var(--soft)}
+.g-prompt{font-size:15px}
+.g-chat{border-radius:14px 14px 14px 4px;padding:10px 12px;margin:10px 0 6px;background:light-dark(#f1efe9,#2a2a30);font-size:15px}
+.g-chat b{display:block;font-size:13px;color:var(--soft)}
+.read{min-height:40px;padding:0 16px;margin:0 0 12px;border-radius:20px;border:2px solid var(--line);background:transparent;font-size:15px}
+.read[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.g-replay{width:100%;min-height:44px;margin:0 0 16px;border-radius:12px;border:2px dashed var(--line);background:transparent}
+#liste{display:none;padding:96px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+body.list #liste{display:block}
+body.list #hall,body.list .nav,body.list .hint{display:none}
+body.list .top{position:sticky;background:#18181b}
+#liste h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+#liste .lead{color:var(--soft);margin:0 0 26px;max-width:62ch}
+.endbtn{min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--gold);color:#18181b;font-weight:700;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
+.tile{display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:16px;background:var(--card);box-shadow:0 2px 0 var(--line);overflow:hidden}
+.tile img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block}
+.tile span{padding:12px 14px 14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.tile em{font-style:normal;font-weight:400;color:var(--soft);white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin-top:28px}
+.fallback{background:light-dark(#fff4d6,#3a3220);padding:12px 14px;border-radius:12px;margin:0 0 20px;display:none}
+.nogl .fallback{display:block}
+/* Urkunde */
+#urkunde{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:0;border-radius:20px;padding:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#urkunde::backdrop{background:rgba(10,10,12,.6)}
+.cert{border:6px double #b8860b;border-radius:12px;padding:22px 18px;text-align:center;background:#fffdf6;color:#18181b}
+.cert-top{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a12}
+.cert h2{font-size:44px;margin:4px 0 0;line-height:1}
+.cert-lead{font-size:22px;font-weight:700;color:#b8860b;margin:4px 0 14px}
+#u-name{width:100%;font-family:inherit;font-weight:700;font-size:26px;line-height:1.2;text-align:center;padding:8px;border:0;border-bottom:2px solid #b8860b;background:transparent;color:#18181b}
+#u-name::placeholder{color:#b9b2a3}
+#u-text{margin:14px 0 6px}
+.cert-stars{font-size:28px;color:#e0a400;letter-spacing:3px}
+.cert-date{font-size:14px;color:#5b5a57;margin:6px 0 0}
+#u-kiro{width:90px;height:auto;margin-top:6px}
+.u-note{font-size:13px;color:var(--soft);margin:10px 0 8px;text-align:center}
+.u-btns{display:flex;flex-wrap:wrap;gap:8px}
+.u-btns button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;padding:0 12px}
+.u-btns .main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.u-btns .reset{flex-basis:100%;border-style:dashed;font-size:14px;color:var(--soft)}
+/* Filme und Links */
+.medien{margin:0 0 18px;display:flex;flex-direction:column;gap:8px}
+.medien>b{font-size:14px;color:var(--soft)}
+.medien a{display:block;padding:10px 14px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.medien a:hover{border-color:var(--acc)}
+.medien a span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+/* Räume, Prüfung, Lehrkräfte */
+dialog.box{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+dialog.box::backdrop,#zertifikat::backdrop{background:rgba(10,10,12,.6)}
+dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
+.ra-btn{display:block;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;text-align:left;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:16px}
+.ra-btn:disabled{opacity:.55;cursor:not-allowed}
+#pr-fragen{padding-left:22px;margin:12px 0}
+#pr-fragen li{margin:0 0 12px;padding:4px 8px;border-radius:12px}
+#pr-fragen li.pr-falsch{background:light-dark(#fbe5e2,#3a1c19)}
+#pr-fragen fieldset{border:0;margin:0;padding:0}
+#pr-fragen legend{font-weight:700;margin-bottom:4px}
+#pr-fragen label{display:flex;gap:8px;align-items:flex-start;min-height:36px;padding:4px 0;cursor:pointer}
+#pr-fragen input{width:20px;height:20px;flex:none;margin-top:3px}
+.l-feld{display:block;margin:0 0 12px;font-weight:600}
+.l-feld input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit}
+.linkbtn{border:0;background:none;padding:8px 0;color:var(--soft);text-decoration:underline}
+/* Zertifikat (wie die Vorlage der Schule, A4 quer) */
+#zertifikat{width:min(1123px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:0;border-radius:20px;padding:16px;background:#FAFAF7;color:#043B76;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.zert{display:flex;border:2px solid #043B76;border-radius:18px;overflow:hidden;background:#fff;font-family:Inter,system-ui,sans-serif;color:#043B76;min-height:640px}
+.z-side{flex:0 0 280px;background:#043B76;color:#fff;padding:28px 30px;display:flex;flex-direction:column;gap:6px;border-right:14px solid #06509D}
+.z-logo{background:#fff;border-radius:14px;height:130px;display:flex;align-items:center;justify-content:center;padding:8px}
+.z-logo img{height:114px;width:auto}
+.z-lizenz{margin:16px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C9D6EA}
+.z-ki{margin:6px 0 0;font-weight:800;font-size:104px;line-height:.9;color:#2BC3B6}
+.z-fs{margin:0;font-weight:800;font-size:27px;letter-spacing:.08em}
+.z-werte{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:17px;font-weight:600}
+.z-werte li::before{content:"✓";display:inline-block;width:24px;color:#2BC3B6}
+.z-stempel{display:flex;align-items:center;gap:14px;margin-top:22px}
+.z-stempel span{flex:none;width:92px;height:92px;border-radius:50%;border:3px solid #2BC3B6;outline:1.5px dashed #fff;outline-offset:-10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:14px;line-height:1.3}
+.z-stempel small{font-weight:400;font-size:12px}
+.z-stempel p{margin:0;font-size:13px;line-height:1.45;color:#C9D6EA}
+.z-main{flex:1;padding:34px 44px 28px;display:flex;flex-direction:column;gap:14px}
+.z-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.z-head h2{margin:0;font-size:34px;font-weight:800;letter-spacing:.02em}
+.z-head span{font-size:13px;color:#4A5568}
+.z-head b{font-family:ui-monospace,monospace;font-size:15px;color:#043B76}
+.z-bar{display:flex;gap:4px;margin-top:-8px}
+.z-bar i{width:28px;height:5px;border-radius:2px;background:#039990}
+.z-bar i:nth-child(2){background:#CC0218}.z-bar i:nth-child(3){background:#EF8701}.z-bar i:nth-child(4){background:#55AC2A}.z-bar i:nth-child(5){background:#C3035E}
+.z-main p{margin:0;font-size:15px;line-height:1.55}
+.z-main .z-big{font-size:18px}
+.z-line{display:flex;flex-direction:column;gap:4px}
+.z-line input{border:0;border-bottom:1.5px solid #043B76;background:transparent;font:600 20px Inter,system-ui,sans-serif;color:#043B76;padding:4px 2px;min-height:36px}
+.z-line span{font-size:12px;color:#4A5568}
+.z-module{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.z-module li{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:10px;background:#EEF3F9;font-size:12px;font-weight:600;line-height:1.25}
+.z-module li::before{content:"✓";flex:none;width:18px;height:18px;border-radius:50%;background:#039990;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.z-sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:6px}
+.z-sign div{display:flex;flex-direction:column;gap:4px}
+.z-sign b{min-height:30px;border-bottom:1.5px solid #043B76;display:flex;align-items:flex-end;font-weight:500;font-size:14px}
+.z-sign span{font-size:12px;color:#4A5568}
+.z-main .z-foot{margin-top:auto;font-size:13px;color:#4A5568}
+@media(max-width:820px){.zert{flex-direction:column}.z-side{flex-basis:auto;border-right:0;border-bottom:10px solid #06509D}.z-werte{margin-top:12px}.z-module{grid-template-columns:repeat(2,minmax(0,1fr))}.z-sign{grid-template-columns:1fr}.z-main{padding:24px 20px}}
+@media(max-width:600px){
+ .brand span,.lbl{display:none}
+ .brand b{font-size:19px}
+ .top{flex-wrap:nowrap}
+ .tools{flex-wrap:nowrap;gap:6px}
+ .panel{left:0;right:0;bottom:0;top:auto;width:100%;max-height:78vh;border-radius:18px 18px 0 0;transform:translateY(105%)}
+ .panel.open{transform:none}
+ .pill{padding:0 12px}
+ .hint{bottom:72px;font-size:13px}
+ .cert h2{font-size:36px}
+}
+@media(max-width:380px){.top{flex-wrap:wrap}.brand{flex:1 1 100%}.pill{padding:0 10px;font-size:14px}.panel{max-height:85vh}}
+/* Intro */
+.intro{position:fixed;inset:0;z-index:20;cursor:pointer}
+.intro .bar{position:absolute;left:0;right:0;background:#000;animation:bar .6s ease both}
+.intro .top-bar{top:0;height:11vh;transform-origin:top}
+.intro .bot-bar{bottom:0;min-height:17vh;transform-origin:bottom;display:flex;align-items:center;justify-content:center;padding:14px 20px max(14px,env(safe-area-inset-bottom))}
+#intro-cap{margin:0;max-width:720px;color:#fff;font-size:clamp(17px,2.4vw,24px);line-height:1.35;text-align:center;text-wrap:balance}
+#intro-cap b{color:#ffcf5a}
+#intro-skip{position:absolute;right:16px;top:calc(11vh + 12px);background:rgba(0,0,0,.55)}
+@keyframes bar{from{opacity:0}}
+body.fade::after{content:"";position:fixed;inset:0;z-index:60;background:#000;animation:bar .45s ease both}
+body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.panel,.hint,.bubble{transition:none}.intro .bar{animation:none}}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body>*:not(#zertifikat){display:none!important}
+ #zertifikat{position:static;display:block;width:100%;max-width:none;max-height:none;box-shadow:none;padding:0;margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #zertifikat::backdrop{display:none}
+ .noprint{display:none!important}
+ .zert{flex-direction:row;height:190mm;min-height:0}
+ .z-side{flex-basis:70mm;border-right:14px solid #06509D;border-bottom:0}
+ .z-module{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .z-sign{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .z-main{padding:26px 36px 22px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><b id="t-titel">KI-Museum</b><span id="t-unter"></span></div>
+  <div class="tools">
+    <span class="pill lights" aria-live="polite"><i class="dot"></i><span id="count">0 / 12</span><span class="lbl"> Lichter an</span><span class="star" id="stars">★ 0</span><span class="star" id="bonus" title="Geheime Kristalle">💎 0/3</span></span>
+    <button class="pill" id="b-wing" hidden></button>
+    <button class="pill" id="b-ton" aria-label="Ton an oder aus" aria-pressed="true">🔊</button>
+    <button class="pill" id="b-halle" aria-pressed="true">Halle</button>
+    <button class="pill" id="b-liste" aria-pressed="false">Liste</button>
+  </div>
+</div>
+
+<div id="hall" aria-label="3D-Ausstellungsraum. Alle Inhalte gibt es auch in der Liste."></div>
+<div class="bubble" id="bubble" aria-live="polite"></div>
+<div class="hint" id="hint">Boden antippen: Kiro läuft hin · Ziehen zum Umsehen · Plakat antippen: lesen und Kristall holen</div>
+<div class="nav">
+  <button class="pill" id="b-intro" aria-label="Intro mit Kiro ansehen">▶</button>
+  <button class="pill" id="prev" aria-label="Vorheriges Exponat">← Zurück</button>
+  <button class="pill gold" id="b-ende" hidden>🏆 Abschluss</button>
+  <button class="pill" id="next" aria-label="Nächstes Exponat">Weiter →</button>
+</div>
+
+<div class="intro" id="intro" hidden>
+  <div class="bar top-bar"></div>
+  <div class="bar bot-bar"><p id="intro-cap" aria-live="polite"></p></div>
+  <button class="pill" id="intro-skip">Überspringen ⏭</button>
+</div>
+
+<main id="liste">
+  <p class="fallback">Dein Gerät kann die 3D-Halle nicht anzeigen. Hier sind alle Exponate als Liste.</p>
+  <h1>Was ist künstliche Intelligenz?</h1>
+  <p class="lead">Zwölf Exponate zum Lesen, Spielen und Rätseln. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.</p>
+  <button class="endbtn" id="l-ende" hidden>🏆 Zur Urkunde</button>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="note"></p>
+  <p class="note"><button class="linkbtn" id="n-lehrer">Für Lehrkräfte: Prüfcode kontrollieren</button></p>
+</main>
+
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="p-titel" hidden>
+  <header id="p-head">
+    <div><div class="nr"><span id="p-nr"></span><span class="star" id="p-stars"></span></div><h2 id="p-titel"></h2></div>
+    <button class="x" id="p-x" aria-label="Schließen">×</button>
+  </header>
+  <div class="body">
+    <button class="read" id="p-read" aria-pressed="false">🔈 Vorlesen</button>
+    <p id="p-text"></p>
+    <div class="merke"><b>Merke</b><span id="p-merke"></span></div>
+    <div class="medien" id="p-medien" hidden></div>
+    <div id="p-game"></div>
+    <div class="quiz" id="p-quiz">
+      <h3 id="p-frage"></h3>
+      <div id="p-ans"></div>
+      <p class="fb" id="p-fb" aria-live="polite"></p>
+    </div>
+    <div class="pager"><button id="p-prev">← Zurück</button><button id="p-next">Weiter →</button></div>
+  </div>
+</aside>
+
+<dialog id="urkunde" aria-labelledby="u-titel">
+  <div class="cert">
+    <div class="cert-top" id="u-top">KI-Museum</div>
+    <h2 id="u-titel">Urkunde</h2>
+    <p class="cert-lead" id="u-lead">KI-Profi</p>
+    <p id="u-text"></p>
+    <div class="cert-stars" id="u-stars"></div>
+    <p class="cert-date" id="u-date"></p>
+    <canvas id="u-kiro" width="160" height="200" aria-hidden="true"></canvas>
+  </div>
+  <div class="u-btns noprint">
+    <button class="main" id="u-wing" hidden>🚪 Weiter</button>
+    <button id="u-close">Schließen</button>
+    <button class="reset" id="u-reset">Neu starten für die nächste Person</button>
+  </div>
+</dialog>
+
+<dialog id="raeume" class="box" aria-labelledby="ra-titel">
+  <h2 id="ra-titel">Die 8 Räume des KI-Führerscheins</h2>
+  <p class="u-note">Jeder Raum ist ein Modul. Der nächste Raum öffnet sich, wenn du alle Exponate im Raum davor gelöst hast.</p>
+  <div id="ra-liste"></div>
+  <div class="u-btns"><button id="ra-close">Schließen</button></div>
+</dialog>
+
+<dialog id="pruefung" class="box" aria-labelledby="pr-titel">
+  <h2 id="pr-titel">🎓 Führerscheinprüfung</h2>
+  <p id="pr-info"></p>
+  <ol id="pr-fragen"></ol>
+  <p class="fb" id="pr-fb" aria-live="polite"></p>
+  <div class="u-btns"><button class="main" id="pr-ok">Abgeben</button><button id="pr-close">Schließen</button></div>
+</dialog>
+
+<dialog id="zertifikat" aria-labelledby="z-titel">
+  <div class="zert">
+    <div class="z-side">
+      <div class="z-logo"><img src="logo.png" alt="Logo der MS Absberggasse"></div>
+      <p class="z-lizenz">Lizenz für den Umgang mit Künstlicher Intelligenz</p>
+      <p class="z-ki">KI</p>
+      <p class="z-fs">FÜHRERSCHEIN</p>
+      <ul class="z-werte"><li>Verantwortungsvoll</li><li>Kritisch</li><li>Kreativ</li></ul>
+      <div class="z-stempel"><span>GEPRÜFT<br><small>8 / 8</small></span><p>8 Module und Führerscheinprüfung erfolgreich bestanden</p></div>
+    </div>
+    <div class="z-main">
+      <div class="z-head"><h2 id="z-titel">Zertifikat</h2><span>Führerschein-Nr. <b id="z-nr">–</b></span></div>
+      <div class="z-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="z-big">Hiermit wird bestätigt, dass</p>
+      <label class="z-line"><input id="z-name" maxlength="40" autocomplete="off"><span>Vor- und Nachname</span></label>
+      <label class="z-line"><input id="z-klasse" maxlength="20" autocomplete="off"><span id="z-schule">Klasse</span></label>
+      <p>alle 8 Module des KI-Führerscheins erfolgreich abgeschlossen und die Führerscheinprüfung bestanden hat. Damit zeigt sie oder er, Künstliche Intelligenz <b>verantwortungsvoll, kritisch und kreativ</b> nutzen zu können – im Rahmen der Altersgrenzen und Schulregeln.</p>
+      <ul class="z-module" id="z-module"></ul>
+      <label class="z-line"><input id="z-regel" maxlength="90" autocomplete="off"><span>Meine wichtigste Regel aus meinem Führerschein-Code</span></label>
+      <div class="z-sign"><div><b id="z-datum"></b><span>Ort, Datum</span></div><div><b></b><span>Unterschrift Lehrkraft</span></div><div><b></b><span>Unterschrift Schülerin / Schüler</span></div></div>
+      <p class="z-foot">Gültig unbegrenzt – solange ich mich an meinen Führerschein-Code halte.</p>
+    </div>
+  </div>
+  <p class="u-note noprint">Trag deinen Namen, deine Klasse und deine wichtigste Regel ein. Nichts davon wird gespeichert oder verschickt. <span id="z-hinweis" class="fb no"></span></p>
+  <div class="u-btns noprint"><button class="main" id="z-print">🖨 Drucken</button><button id="z-close">Schließen</button></div>
+</dialog>
+
+<dialog id="lehrer" class="box" aria-labelledby="l-titel">
+  <h2 id="l-titel">Für Lehrkräfte: Prüfcode kontrollieren</h2>
+  <p class="u-note">Name genau so eingeben, wie er auf dem Zertifikat steht.</p>
+  <label class="l-feld">Name<input id="l-name" autocomplete="off"></label>
+  <label class="l-feld">Führerschein-Nr.<input id="l-code" autocomplete="off" placeholder="KI-XXX-XXX"></label>
+  <p class="fb" id="l-erg" aria-live="polite"></p>
+  <div class="u-btns"><button class="main" id="l-check">Prüfen</button><button id="l-close">Schließen</button></div>
+</dialog>
+
+<script type="module">
+import { MUSEUM as M0, RAEUME, PRUEFUNG } from './exponate.js';
+{
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let solved = new Set(), sterne = {};
+try { solved = new Set(JSON.parse(localStorage.getItem('ki-museum:licht') || '[]')); sterne = JSON.parse(localStorage.getItem('ki-museum:sterne') || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem('ki-museum:licht', JSON.stringify([...solved])); localStorage.setItem('ki-museum:sterne', JSON.stringify(sterne)); } catch (e) {} };
+// Acht Räume (= 8 Module): Raum n öffnet sich, wenn alle Räume davor gelöst sind.
+const R = RAEUME.length;
+const roomDone = n => RAEUME[n - 1].exponate.every(e => solved.has(e.id));
+const unlocked = n => n === 1 || (roomDone(n - 1) && unlocked(n - 1));
+let HN = 1; try { const h = +localStorage.getItem('ki-museum:halle'); if (h >= 1 && h <= R && unlocked(h)) HN = h; } catch (e) {}
+const raumName = n => 'Raum ' + n + ' · ' + RAEUME[n - 1].titel;
+const MUSEUM = { hinweis: M0.hinweis, ...RAEUME[HN - 1], titel: raumName(HN), untertitel: 'Modul ' + HN + ' von ' + R + ' des KI-Führerscheins' };
+const EXPONATE = MUSEUM.exponate, N = EXPONATE.length;
+const nSolved = () => EXPONATE.filter(e => solved.has(e.id)).length;
+const URK = 'Raum ' + HN + ' geschafft';
+const LAST = HN === R;
+let pruefung = null; try { pruefung = JSON.parse(localStorage.getItem('ki-museum:pruefung') || 'null'); } catch (e) {}
+const alleRaeume = () => RAEUME.every((r, k) => roomDone(k + 1));
+function travel(to) { try { localStorage.setItem('ki-museum:halle', String(to)); } catch (e) {} document.body.classList.add('fade');
+  setTimeout(() => { history.replaceState(null, '', '#halle'); location.reload(); }, reduce ? 0 : 450); }
+// Geheime Bonus-Kristalle (3 pro Halle, nur in der 3D-Halle zu finden)
+const BONUS_N = 3; let bonus = new Set();
+try { bonus = new Set(JSON.parse(localStorage.getItem('ki-museum:bonus') || '[]')); } catch (e) {}
+const saveBonus = () => { try { localStorage.setItem('ki-museum:bonus', JSON.stringify([...bonus])); } catch (e) {} };
+const nBonus = () => [...bonus].filter(id => id.startsWith('h' + HN + '-')).length;
+const fehler = {};
+const starsOf = id => solved.has(id) ? (sterne[id] || 3) : 0;
+const totalStars = () => EXPONATE.reduce((s, e) => s + starsOf(e.id), 0);
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+$('t-titel').textContent = MUSEUM.titel;
+$('t-unter').textContent = MUSEUM.untertitel;
+$('note').textContent = MUSEUM.hinweis + ' Gespeichert werden nur Lichter, Sterne und Kristalle, und zwar nur in diesem Browser.';
+if (MUSEUM.frage) $('liste').querySelector('h1').textContent = MUSEUM.frage;
+if (MUSEUM.lead) $('liste').querySelector('.lead').textContent = MUSEUM.lead;
+const wingBtn = $('b-wing');
+wingBtn.innerHTML = '🚪<span class="lbl"> Räume</span>'; wingBtn.setAttribute('aria-label', 'Alle Räume anzeigen');
+wingBtn.addEventListener('click', openRaeume);
+const weiter = () => LAST ? openPruefung() : travel(HN + 1);
+$('u-wing').textContent = LAST ? '🎓 Zur Führerscheinprüfung' : '🚪 Weiter zu Raum ' + (HN + 1);
+$('u-wing').addEventListener('click', () => { dlg.close(); weiter(); });
+$('b-intro').hidden = HN !== 1;
+
+/* ---------- Töne (im Browser erzeugt, keine Dateien) ---------- */
+const snd = (() => {
+  let ac = null, on = true;
+  try { on = localStorage.getItem('ki-museum:ton') !== 'aus'; } catch (e) {}
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tone(f, d, { type = 'sine', vol = .12, at = 0, to = null } = {}) {
+    if (!on) return; const a = ctx(); if (!a) return; const t = a.currentTime + at;
+    const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .03);
+  }
+  return {
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('ki-museum:ton', v ? 'an' : 'aus'); } catch (e) {} if (v) ctx(); },
+    unlock() { if (on) ctx(); },
+    step: () => tone(120 + Math.random() * 30, .05, { type: 'triangle', vol: .025 }),
+    blip: () => tone(720, .06, { vol: .035 }),
+    ok: () => { tone(880, .12); tone(1320, .22, { at: .09 }); },
+    no: () => { tone(240, .16, { type: 'square', vol: .035 }); tone(190, .24, { type: 'square', vol: .035, at: .13 }); },
+    crystal: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .2, { vol: .06, at: i * .07 })),
+    door: () => { tone(110, 1.1, { type: 'sawtooth', vol: .03, to: 55 }); tone(660, .4, { vol: .05, at: .9 }); },
+    fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? .7 : .18, { type: 'triangle', vol: .09, at: i * .16 }))
+  };
+})();
+addEventListener('pointerdown', () => snd.unlock(), { capture: true });
+addEventListener('keydown', () => snd.unlock(), { capture: true });
+const tonBtn = $('b-ton');
+const renderTon = () => { tonBtn.textContent = snd.on ? '🔊' : '🔇'; tonBtn.setAttribute('aria-pressed', snd.on); };
+tonBtn.addEventListener('click', () => { snd.set(!snd.on); if (!snd.on) stimme.stop(); renderTon(); snd.blip(); }); renderTon();
+
+/* ---------- Stimme: eingebaute Sprachausgabe des Geräts, nur lokale deutsche Stimmen ---------- */
+// Feste Texte kommen als Thorsten-Aufnahme aus audio/ (erzeugt mit ki-museum-stimme/vertonen.py),
+// alles andere spricht die beste Stimme des Geräts.
+const stimme = (() => {
+  const S = window.speechSynthesis; let v = null, onEnd = null, seq = 0, cur = null, AUD = {};
+  fetch('audio/index.json').then(r => r.ok ? r.json() : {}).then(j => { AUD = j; }).catch(() => {});
+  const choose = () => { const de = S.getVoices().filter(x => /^de/i.test(x.lang) && x.localService);
+    // Beste Stimme zuerst: Premium/Erweitert (z. B. vom Mac geladen) vor einfachen Stimmen, Österreich vor Deutschland
+    const rang = x => (/premium|enhanced|erweitert|natural|neural/i.test(x.name) ? 4 : 0) + (/AT/i.test(x.lang) ? 2 : /DE/i.test(x.lang) ? 1 : 0);
+    v = de.sort((a, b) => rang(b) - rang(a))[0] || null; };
+  if (S) { choose(); S.addEventListener && S.addEventListener('voiceschanged', choose); }
+  const clean = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/[\p{Extended_Pictographic}★☆◆→←↓✔✘]/gu, '').replace(/\s+/g, ' ').trim(); };
+  const finish = id => { if (id === seq && onEnd) { const e = onEnd; onEnd = null; e(); } };
+  // Aufnahmen zum Text: ganz, oder Lesetext und Frage einzeln hintereinander
+  const files = t => { if (AUD[t]) return [AUD[t]]; const p = t.split(/ (?=Frage: )/); return p.length > 1 && p.every(x => AUD[x]) ? p.map(x => AUD[x]) : null; };
+  return {
+    get ok() { return !!(S && v) || Object.keys(AUD).length > 0; },
+    // kiro: Roboterstimme (etwas höher, nur Gerätestimme); force: auch wenn der Ton aus ist (Vorlesen-Knopf)
+    speak(html, { kiro = true, force = false, end = null } = {}) { if (!snd.on && !force) return false;
+      const t = clean(html); if (!t) return false; const f = files(t); if (!f && !(S && v)) return false;
+      this.stop(); const id = ++seq; onEnd = end;
+      if (f) { const play = k => { if (id !== seq) return; if (k >= f.length) return finish(id);
+          const a = new Audio('audio/' + f[k]); cur = a; a.onended = () => play(k + 1); a.onerror = () => finish(id); a.play().catch(() => finish(id)); };
+        play(0); return true; }
+      const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.pitch = kiro ? 1.4 : 1.1; u.rate = kiro ? 1.05 : .95;
+      u.onend = u.onerror = () => finish(id); S.speak(u); return true; },
+    stop() { seq++; if (cur) { cur.pause(); cur = null; } const e = onEnd; onEnd = null; if (S) S.cancel(); if (e) e(); }
+  };
+})();
+
+/* ---------- Plakate als Canvas ---------- */
+function wrap(ctx, text, x, y, maxW, lh) {
+  const words = text.split(' '); let line = '', lines = [];
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line); lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh)); return lines.length;
+}
+function motif(c, m, cx, cy) {
+  c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineWidth = 12; c.lineCap = c.lineJoin = 'round';
+  const circ = (x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, 7); f ? c.fill() : c.stroke(); };
+  const line = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); };
+  if (m === 'netz') { const L = [[-130, [-90, 0, 90]], [0, [-120, -40, 40, 120]], [130, [-60, 60]]];
+    c.lineWidth = 5; for (let i = 0; i < 2; i++) for (const a of L[i][1]) for (const b of L[i + 1][1]) line(cx + L[i][0], cy + a, cx + L[i + 1][0], cy + b);
+    for (const [x, ys] of L) for (const y of ys) circ(cx + x, cy + y, 20, 1); }
+  if (m === 'lernen') { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const f = (i + j) % 2 === 0; c.globalAlpha = f ? 1 : .45; c.fillRect(cx - 170 + i * 52, cy - 75 + j * 52, 42, 42); }
+    c.globalAlpha = 1; line(cx - 10, cy, cx + 50, cy); line(cx + 32, cy - 18, cx + 50, cy, cx + 32, cy + 18); circ(cx + 125, cy, 55); line(cx + 100, cy, cx + 120, cy + 22, cx + 152, cy - 20); }
+  if (m === 'alltag') { rr(cx - 70, cy - 125, 140, 250, 24); c.beginPath(); c.moveTo(cx - 22, cy - 40); c.lineTo(cx + 38, cy); c.lineTo(cx - 22, cy + 40); c.closePath(); c.fill(); circ(cx, cy + 98, 8, 1); }
+  if (m === 'chat') { rr(cx - 160, cy - 110, 210, 110, 30); line(cx - 120, cy, cx - 135, cy + 34, cx - 90, cy); c.globalAlpha = .55; c.beginPath(); c.roundRect(cx - 40, cy + 20, 200, 100, 30); c.fill(); c.globalAlpha = 1;
+    for (let i = 0; i < 3; i++) circ(cx - 105 + i * 50, cy - 55, 10, 1); }
+  if (m === 'bild') { rr(cx - 150, cy - 105, 300, 210, 18); circ(cx + 75, cy - 45, 26, 1); line(cx - 130, cy + 85, cx - 40, cy - 15, cx + 20, cy + 45, cx + 60, cy + 10, cx + 130, cy + 85); c.setLineDash([16, 18]); line(cx, cy - 135, cx, cy + 135); c.setLineDash([]); }
+  if (m === 'schule') { line(cx, cy - 70, cx, cy + 95); c.beginPath(); c.moveTo(cx, cy - 70); c.quadraticCurveTo(cx - 80, cy - 100, cx - 165, cy - 75); c.lineTo(cx - 165, cy + 75); c.quadraticCurveTo(cx - 80, cy + 60, cx, cy + 95); c.quadraticCurveTo(cx + 80, cy + 60, cx + 165, cy + 75); c.lineTo(cx + 165, cy - 75); c.quadraticCurveTo(cx + 80, cy - 100, cx, cy - 70); c.stroke(); }
+  if (m === 'prompt') { rr(cx - 170, cy - 95, 340, 190, 20); c.font = '700 64px ui-monospace,monospace'; c.fillText('>', cx - 140, cy + 22); c.lineWidth = 10; line(cx - 70, cy - 30, cx + 120, cy - 30); line(cx - 70, cy + 10, cx + 60, cy + 10); c.fillRect(cx + 80, cy - 4, 14, 34); }
+  if (m === 'check') { circ(cx - 25, cy - 25, 85); c.lineWidth = 26; line(cx + 38, cy + 38, cx + 120, cy + 120); c.lineWidth = 12; line(cx - 65, cy - 25, cx - 35, cy + 8, cx + 18, cy - 60); }
+  if (m === 'waage') { line(cx, cy - 120, cx, cy + 110); line(cx - 70, cy + 110, cx + 70, cy + 110); line(cx - 150, cy - 60, cx + 150, cy - 90);
+    line(cx - 150, cy - 60, cx - 185, cy + 20); line(cx - 150, cy - 60, cx - 115, cy + 20); line(cx - 195, cy + 20, cx - 105, cy + 20);
+    line(cx + 150, cy - 90, cx + 115, cy - 10); line(cx + 150, cy - 90, cx + 185, cy - 10); line(cx + 105, cy - 10, cx + 195, cy - 10); }
+  if (m === 'schloss') { c.beginPath(); c.arc(cx, cy - 30, 62, Math.PI, 0); c.stroke(); line(cx - 62, cy - 30, cx - 62, cy); line(cx + 62, cy - 30, cx + 62, cy); c.beginPath(); c.roundRect(cx - 105, cy, 210, 150, 20); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.35)'; circ(cx, cy + 60, 18, 1); c.fillRect(cx - 7, cy + 65, 14, 45); }
+  if (m === 'quelle') { rr(cx - 110, cy - 130, 220, 260, 16); c.font = '700 150px Georgia,serif'; c.fillText('„', cx - 85, cy + 10); c.lineWidth = 10; line(cx - 70, cy + 40, cx + 70, cy + 40); line(cx - 70, cy + 80, cx + 30, cy + 80); }
+  if (m === 'herz') { c.beginPath(); c.moveTo(cx, cy + 110); c.bezierCurveTo(cx - 190, cy - 10, cx - 100, cy - 160, cx, cy - 70); c.bezierCurveTo(cx + 100, cy - 160, cx + 190, cy - 10, cx, cy + 110); c.fill();
+    c.globalAlpha = .55; for (const [x, y, r] of [[-150, -110, 22], [160, -60, 16], [140, 110, 26]]) circ(cx + x, cy + y, r, 1); c.globalAlpha = 1; }
+  if (m === 'stimme') { rr(cx - 34, cy - 120, 68, 140, 34); c.beginPath(); c.arc(cx, cy - 15, 70, 0, Math.PI); c.stroke(); line(cx, cy + 55, cx, cy + 105); line(cx - 45, cy + 105, cx + 45, cy + 105);
+    for (const r of [110, 150]) { c.beginPath(); c.arc(cx, cy - 50, r, -.45, .45); c.stroke(); c.beginPath(); c.arc(cx, cy - 50, r, Math.PI - .45, Math.PI + .45); c.stroke(); } }
+  if (m === 'sprache') { rr(cx - 180, cy - 120, 210, 100, 26); line(cx - 140, cy - 20, cx - 150, cy + 10, cx - 110, cy - 20); c.globalAlpha = .55; c.beginPath(); c.roundRect(cx - 30, cy + 20, 210, 100, 26); c.fill(); c.globalAlpha = 1;
+    c.font = '800 50px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('Hallo', cx - 75, cy - 52); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText('Hello', cx + 75, cy + 88); c.textAlign = 'start'; c.fillStyle = '#fff'; }
+  if (m === 'gesicht') { circ(cx, cy, 90); circ(cx - 32, cy - 20, 12, 1); circ(cx + 32, cy - 20, 12, 1); c.beginPath(); c.arc(cx, cy + 5, 45, .2 * Math.PI, .8 * Math.PI); c.stroke();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) line(cx + sx * 160, cy + sy * 90, cx + sx * 160, cy + sy * 150, cx + sx * 100, cy + sy * 150); }
+  if (m === 'karte') { c.beginPath(); c.arc(cx, cy - 60, 75, Math.PI * .82, Math.PI * 2.18); c.lineTo(cx, cy + 90); c.closePath(); c.stroke(); circ(cx, cy - 60, 26, 1);
+    c.setLineDash([14, 16]); line(cx - 180, cy + 140, cx - 60, cy + 110, cx + 60, cy + 140, cx + 180, cy + 110); c.setLineDash([]); }
+  if (m === 'controller') { rr(cx - 175, cy - 80, 350, 160, 75); c.lineWidth = 20; line(cx - 115, cy, cx - 45, cy); line(cx - 80, cy - 35, cx - 80, cy + 35); c.lineWidth = 12;
+    circ(cx + 70, cy - 22, 17, 1); circ(cx + 115, cy + 22, 17, 1); }
+  if (m === 'arzt') { circ(cx, cy, 150); c.fillRect(cx - 34, cy - 105, 68, 210); c.fillRect(cx - 105, cy - 34, 210, 68); }
+  if (m === 'blitz') { c.beginPath(); c.moveTo(cx + 40, cy - 150); c.lineTo(cx - 80, cy + 20); c.lineTo(cx - 5, cy + 20); c.lineTo(cx - 40, cy + 150); c.lineTo(cx + 90, cy - 30); c.lineTo(cx + 15, cy - 30); c.closePath(); c.fill(); }
+  if (m === 'mensch') { circ(cx - 40, cy - 60, 50); c.beginPath(); c.arc(cx - 40, cy + 120, 100, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+    rr(cx + 75, cy - 60, 90, 90, 14); for (let i = 0; i < 3; i++) { line(cx + 95 + i * 25, cy - 80, cx + 95 + i * 25, cy - 60); line(cx + 95 + i * 25, cy + 30, cx + 95 + i * 25, cy + 50); } }
+}
+function poster(e, i) {
+  const cv = document.createElement('canvas'); cv.width = 500; cv.height = 700; const c = cv.getContext('2d');
+  c.fillStyle = e.farbe; c.fillRect(0, 0, 500, 700);
+  const g = c.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.22)'); c.fillStyle = g; c.fillRect(0, 0, 500, 700);
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 24px system-ui,sans-serif'; c.fillText((MUSEUM.plakat || 'KI-Museum') + ' · Exponat ' + (i + 1), 36, 56);
+  if (e.spiel) { c.font = '700 24px system-ui,sans-serif'; c.fillText('🎮 mit Spiel', 330, 56); }
+  motif(c, e.motiv, 250, 270);
+  c.fillStyle = '#fff'; let fs = 50; do c.font = '800 ' + fs + 'px system-ui,sans-serif'; while (fs-- > 30 && Math.max(...e.titel.split(' ').map(w => c.measureText(w).width)) > 430);
+  wrap(c, e.titel, 36, 520, 430, 56);
+  return cv;
+}
+const posters = EXPONATE.map(poster);
+
+/* ---------- Kiro-Helfer (nur wenn die Halle sichtbar ist) ---------- */
+const inHall = () => hall && !document.body.classList.contains('list');
+const kiro = (kind, text, ms) => { if (!inHall()) return; if (kind) hall.react(kind); if (text) hall.say(text, ms); };
+const LOB = ['Super!', 'Richtig!', 'Klasse!', 'Stark!', 'Genau so!'];
+
+/* ---------- Spiel: Trainiere Kiro ---------- */
+function spielTrainieren(box, done, tok) {
+  const TRAIN = [['🍓', 'Erdbeere', 'rot', 'Obst'], ['🥦', 'Brokkoli', 'grün', 'Gemüse'], ['🍌', 'Banane', 'gelb', 'Obst'], ['🥕', 'Karotte', 'orange', 'Gemüse'], ['🫐', 'Heidelbeeren', 'blau', 'Obst'], ['🍆', 'Melanzani', 'lila', 'Gemüse']];
+  const TEST = [['🍒', 'Kirschen', 'rot', 'Obst'], ['🥒', 'Gurke', 'grün', 'Gemüse'], ['🍋', 'Zitrone', 'gelb', 'Obst'], ['🍇', 'Weintrauben', 'lila', 'Obst']];
+  const mem = {}; let k = 0, wrongTrain = 0;
+  const g = document.createElement('div'); g.className = 'game'; box.replaceChildren(g);
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const memBox = el('div', 'g-mem');
+  function train() {
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Trainiere Kiro · Schritt 1 von 2'), el('p', null, 'Zeig Kiro Beispiele. Ist das Obst oder Gemüse? Kiro merkt sich alles, was du sagst.'));
+    const [emo, name, farbe, wahr] = TRAIN[k];
+    const card = el('div', 'g-card'); card.append(el('i', null, emo), el('span', null, name + ' (' + (k + 1) + ' von ' + TRAIN.length + ')'));
+    const row = el('div', 'g-row');
+    for (const wahl of ['Obst', 'Gemüse']) { const b = el('button', 'g-btn', wahl === 'Obst' ? '🍎 Obst' : '🥬 Gemüse');
+      b.addEventListener('click', () => { if (tok()) return; mem[farbe] = wahl; if (wahl !== wahr) wrongTrain++; snd.blip();
+        const chip = el('span', 'g-chip', farbe + ' → ' + wahl); memBox.appendChild(chip);
+        kiro(null, pick(['Gemerkt!', 'Okay, ' + farbe + ' heißt ' + wahl + '.', 'Danke, ich lerne!']), 1800);
+        k++; k < TRAIN.length ? train() : ready(); }); row.appendChild(b); }
+    if (!memBox.childElementCount) memBox.textContent = 'Kiro merkt sich: ';
+    g.append(card, row, memBox);
+  }
+  function ready() {
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Trainiere Kiro · Schritt 2 von 2'), el('p', null, 'Kiro hat ' + TRAIN.length + ' Beispiele gesehen. Jetzt rät er bei neuen Sachen, ganz allein.'), memBox);
+    const b = el('button', 'g-btn main', '▶ Kiro raten lassen'); b.style.marginTop = '12px'; b.style.width = '100%';
+    b.addEventListener('click', () => { if (!tok()) test(); }); g.appendChild(b);
+    kiro('wave', 'Ich bin bereit! Lass mich raten.', 2500);
+  }
+  function test() {
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Trainiere Kiro · Kiro rät'), el('p', null, 'Kiro schaut sich jede Sache an und rät:'));
+    const grid = el('div', 'g-test'); const cells = TEST.map(([emo, name]) => { const d = el('div'); d.append(el('i', null, emo), el('span', null, name), el('b', null, '…')); grid.appendChild(d); return d; });
+    g.appendChild(grid); let right = 0, j = 0;
+    const next = () => { if (tok()) return;
+      if (j >= TEST.length) return result(right);
+      const [, , farbe, wahr] = TEST[j], rat = mem[farbe] || '?', ok = rat === wahr; if (ok) right++;
+      cells[j].querySelector('b').textContent = (ok ? '✔ ' : '✘ ') + rat; cells[j].classList.add(ok ? 'right' : 'wrong'); ok ? snd.blip() : snd.no(); j++;
+      setTimeout(next, reduce ? 0 : 750); };
+    setTimeout(next, reduce ? 0 : 400);
+  }
+  function result(right) {
+    const p = el('p'); let t = 'Kiro hat ' + right + ' von ' + TEST.length + ' richtig. ';
+    if (mem.lila === 'Gemüse') t += 'Die Weintrauben hält er für Gemüse, weil die Melanzani lila war. Kiro achtet nur auf die Farbe. Er versteht nicht, was Obst ist. Er hat nur ein Muster in deinen Beispielen gefunden. ';
+    if (wrongTrain) t += 'Du hast Kiro ' + wrongTrain + (wrongTrain === 1 ? ' Beispiel' : ' Beispiele') + ' falsch gezeigt. Das hat er genauso falsch gelernt. ';
+    t += 'So lernt KI: aus Beispielen. Mit mehr und besseren Beispielen würde Kiro besser raten.';
+    p.textContent = t;
+    const b = el('button', 'g-btn main', 'Weiter zur Quizfrage ↓'); b.style.width = '100%';
+    b.addEventListener('click', () => { if (!tok()) done(wrongTrain); });
+    g.append(p, b);
+    kiro(right === TEST.length ? 'yay' : 'no', right === TEST.length ? 'Alles richtig geraten!' : 'Ups! Ich habe nur auf die Farbe geschaut…', 4000);
+  }
+  train();
+}
+
+/* ---------- Spiel: Echt oder KI? ---------- */
+const MAL = {
+  hand(c, ki) {
+    c.fillStyle = '#e8f1ff'; c.fillRect(0, 0, 180, 180); c.fillStyle = '#f2c29b'; c.strokeStyle = '#9a6440'; c.lineWidth = 3;
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.stroke(); };
+    rr(70, 146, 40, 40, 8);
+    const n = ki ? 5 : 4, lens = ki ? [50, 58, 62, 56, 46] : [52, 62, 58, 46], w = ki ? 11 : 14;
+    for (let j = 0; j < n; j++) { const x = 58 + j * (64 - w) / (n - 1); rr(x, 92 - lens[j], w, lens[j] + 20, w / 2); }
+    c.save(); c.translate(60, 128); c.rotate(-.8); rr(-8, -46, 16, 50, 8); c.restore();
+    rr(54, 86, 72, 70, 22);
+  },
+  schild(c, ki) {
+    c.fillStyle = '#cfe8ff'; c.fillRect(0, 0, 180, 180); c.fillStyle = '#e9d8c4'; c.fillRect(20, 60, 140, 120);
+    c.fillStyle = '#8a4b2a'; c.beginPath(); c.moveTo(10, 64); c.lineTo(90, 20); c.lineTo(170, 64); c.fill();
+    c.fillStyle = '#5a3a22'; c.fillRect(26, 76, 128, 34); c.fillStyle = '#fff'; c.font = '800 19px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(ki ? 'BÄKCƎRIE' : 'BÄCKEREI', 90, 94); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#7aa7d6'; c.fillRect(36, 124, 40, 32); c.fillStyle = '#6b4226'; c.fillRect(104, 124, 32, 56);
+  },
+  uhr(c, ki) {
+    c.fillStyle = '#fff4dc'; c.fillRect(0, 0, 180, 180); c.fillStyle = '#fff'; c.strokeStyle = '#18181b'; c.lineWidth = 5; c.beginPath(); c.arc(90, 90, 74, 0, 7); c.fill(); c.stroke();
+    const z = ki ? ['1', '2', '3', '3', '5', '6', '8', '8', '9', '14', '11', '13'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+    c.fillStyle = '#18181b'; c.font = '700 16px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    z.forEach((t, k) => { const a = (k + 1) / 12 * Math.PI * 2 - Math.PI / 2; c.fillText(t, 90 + Math.cos(a) * 56, 90 + Math.sin(a) * 56); });
+    c.textAlign = 'start'; c.textBaseline = 'alphabetic'; c.lineCap = 'round';
+    const hand = (a, l, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(90, 90); c.lineTo(90 + Math.cos(a) * l, 90 + Math.sin(a) * l); c.stroke(); };
+    hand(-Math.PI / 2 - Math.PI / 3, 34, 6); hand(-Math.PI / 2 + Math.PI / 3, 50, 4);
+  },
+  schatten(c, ki) {
+    c.fillStyle = '#d8ecff'; c.fillRect(0, 0, 180, 125); c.fillStyle = '#9fd17a'; c.fillRect(0, 125, 180, 55);
+    c.fillStyle = '#ffcc33'; c.strokeStyle = '#ffcc33'; c.lineWidth = 4; c.beginPath(); c.arc(32, 32, 16, 0, 7); c.fill();
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; c.beginPath(); c.moveTo(32 + Math.cos(a) * 22, 32 + Math.sin(a) * 22); c.lineTo(32 + Math.cos(a) * 30, 32 + Math.sin(a) * 30); c.stroke(); }
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(ki ? 58 : 122, 142, 34, 8, 0, 0, 7); c.fill();
+    c.fillStyle = '#7a4b2a'; c.fillRect(85, 88, 10, 54); c.fillStyle = '#3f8f3f'; c.beginPath(); c.arc(90, 74, 30, 0, 7); c.fill();
+  }
+};
+function spielEchtOderKI(box, done, tok) {
+  const RUNDEN = [
+    { mal: 'hand', tipp: 'Achte auf die Finger.', warum: 'Die KI-Hand hat sechs Finger. Hände sind für KI-Bilder oft schwer.' },
+    { mal: 'schild', tipp: 'Achte auf die Schrift.', warum: 'Auf KI-Bildern ist Schrift oft verdreht oder ergibt keinen Sinn.' },
+    { mal: 'uhr', tipp: 'Achte auf die Zahlen.', warum: 'Die KI-Uhr hat doppelte und falsche Zahlen.' },
+    { mal: 'schatten', tipp: 'Achte auf Sonne und Schatten.', warum: 'Ein Schatten fällt immer weg von der Sonne. Beim KI-Bild zeigt er zur Sonne hin.' }
+  ];
+  let r = 0, fehlerG = 0, treffer = 0;
+  const g = document.createElement('div'); g.className = 'game'; box.replaceChildren(g);
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  function runde() {
+    const R = RUNDEN[r], kiLinks = Math.random() < .5;
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Echt oder KI? · Runde ' + (r + 1) + ' von ' + RUNDEN.length), el('p', null, 'Welches Bild hat die KI gemacht? ' + R.tipp));
+    const pics = el('div', 'g-pics'); const fb = el('p', 'fb'); let fertig = false;
+    [kiLinks, !kiLinks].forEach((ki, s) => {
+      const b = el('button', 'g-pic'); const cv = document.createElement('canvas'); cv.width = cv.height = 180; MAL[R.mal](cv.getContext('2d'), ki);
+      b.append(cv, el('span', null, s ? 'Bild B' : 'Bild A')); b.setAttribute('aria-label', (s ? 'Bild B' : 'Bild A'));
+      b.addEventListener('click', () => { if (fertig || tok()) return; fertig = true;
+        [...pics.children].forEach((x, q) => x.classList.add((q === 0) === kiLinks ? 'right' : 'wrong'));
+        if (ki) { treffer++; snd.ok(); fb.className = 'fb ok'; fb.textContent = 'Erkannt! ' + R.warum; kiro('yay', pick(LOB), 1800); }
+        else { fehlerG++; snd.no(); fb.className = 'fb no'; fb.textContent = 'Das war das echte Bild. ' + R.warum; kiro('no', 'Knapp! Schau genau hin.', 2200); }
+        const nb = el('button', 'g-btn main', r + 1 < RUNDEN.length ? 'Nächste Runde →' : 'Ergebnis'); nb.style.width = '100%';
+        nb.addEventListener('click', () => { if (tok()) return; r++; r < RUNDEN.length ? runde() : ende(); }); g.appendChild(nb); });
+      pics.appendChild(b); });
+    g.append(pics, fb);
+  }
+  function ende() {
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Echt oder KI? · Ergebnis'),
+      el('p', null, 'Du hast ' + treffer + ' von ' + RUNDEN.length + ' KI-Bildern erkannt. Achtung: Neue KI-Bilder machen solche Fehler immer seltener. Darum hilft am Ende oft nur eins: die Quelle prüfen!'));
+    const b = el('button', 'g-btn main', 'Weiter zur Quizfrage ↓'); b.style.width = '100%';
+    b.addEventListener('click', () => { if (!tok()) done(fehlerG); }); g.appendChild(b);
+  }
+  runde();
+}
+/* ---------- Spiel: Prompt-Detektiv ---------- */
+function spielPromptDetektiv(box, done, tok) {
+  const KRIT = ['Was will ich?', 'Wichtige Infos', 'Länge und Form'];
+  const FAELLE = [
+    { ziel: 'Du brauchst für dein Referat eine kurze, einfache Erklärung, wie Bienen Honig machen. Du bist 12.', prompts: [
+      { p: 'Bienen', k: [0, 0, 0], a: 'Bienen sind Insekten aus der Ordnung der Hautflügler. Weltweit gibt es über 20 000 Arten, darunter Hummeln, Wildbienen und die Westliche Honigbiene (Apis mellifera) …', w: 'Ein Wort ist kein Auftrag. Kiro muss raten, was du willst, und schreibt irgendwas Schwieriges über Bienen.' },
+      { p: 'Erkläre in 4 einfachen Sätzen für 12-Jährige, wie Bienen Honig machen.', k: [1, 1, 1], ok: true, a: 'Bienen saugen Nektar aus Blüten. In ihrem Honigmagen mischen sie ihn mit eigenen Stoffen. Im Bienenstock geben sie ihn in die Waben. Dort fächeln sie mit den Flügeln, bis genug Wasser verdunstet ist, und fertig ist der Honig.', w: 'Genau! Was, für wen und wie lang: Alles ist drin.' },
+      { p: 'Schreib mir mein ganzes Referat über Bienen.', k: [1, 0, 0], a: 'Referat: Die Biene. Einleitung: Bienen sind faszinierende Tiere … (drei Seiten später) … Danke für eure Aufmerksamkeit!', w: 'Jetzt hat Kiro deine Arbeit gemacht. Du hast nichts gelernt, und so abgeben wäre unehrlich.' }] },
+    { ziel: 'Du willst Englisch-Vokabeln zum Thema Essen üben.', prompts: [
+      { p: 'Englisch', k: [0, 0, 0], a: 'Englisch ist eine Sprache, die auf der ganzen Welt gesprochen wird. Sie gehört zu den germanischen Sprachen …', w: 'Kiro weiß nicht, was du willst. Darum erklärt er die Sprache, statt mit dir zu üben.' },
+      { p: 'Gib mir Vokabeln.', k: [1, 0, 0], a: 'Hier sind 10 Vokabeln: government, freedom, umbrella, ladder, Tuesday …', w: 'Kein Thema, keine Anzahl, keine Übung: Kiro gibt dir zufällige Wörter.' },
+      { p: 'Frag mich 5 englische Vokabeln zum Thema Essen ab. Warte nach jeder Frage auf meine Antwort.', k: [1, 1, 1], ok: true, a: 'Gerne! Frage 1 von 5: Was heißt „Brot“ auf Englisch? Ich warte auf deine Antwort …', w: 'Super! So übst du selbst, und Kiro hilft nur mit.' }] },
+    { ziel: 'Du hast einen Text geschrieben und willst Tipps, wie er besser wird.', prompts: [
+      { p: 'Ist mein Text gut?', k: [1, 0, 0], a: 'Welchen Text meinst du? Ich sehe keinen Text.', w: 'Kiro kann deinen Text nicht sehen. Du musst ihn mitschicken.' },
+      { p: 'Mach meinen Text besser: [dein Text]', k: [1, 1, 0], a: 'Hier ist dein neuer Text: … (Kiro hat alles umgeschrieben. Kein Satz ist mehr von dir.)', w: 'Fast! Aber jetzt ist es Kiros Text und nicht mehr deiner. Du lernst mehr, wenn du selbst verbesserst.' },
+      { p: 'Hier ist mein Text: [dein Text]. Nenne mir 3 Stellen, die ich verbessern kann, und erkläre warum. Schreib ihn nicht für mich um.', k: [1, 1, 1], ok: true, a: '1. Im zweiten Satz kommt dreimal „dann“ vor. 2. Am Ende fehlt noch ein Schluss. 3. „Voll cool“ passt nicht so gut in ein Referat. Probier es selbst!', w: 'Perfekt! Kiro gibt Tipps, und du schreibst selbst. So wirst du besser.' }] }
+  ];
+  let f = 0, fehlerG = 0;
+  const g = document.createElement('div'); g.className = 'game'; box.replaceChildren(g);
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  function fall() {
+    const F = FAELLE[f], goal = el('div', 'g-goal'), list = el('div'), out = el('div'); let geloest = false;
+    goal.append(el('b', null, '🎯 Dein Ziel'), el('span', null, F.ziel));
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Prompt-Detektiv · Fall ' + (f + 1) + ' von ' + FAELLE.length), el('p', null, 'Welcher Prompt bringt Kiro zur besten Antwort? Tippe einen an und schau, was passiert.'), goal, list, out);
+    for (const P of F.prompts.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1])) {
+      const b = el('button', 'ans g-prompt', '„' + P.p + '“');
+      b.addEventListener('click', () => { if (geloest || tok()) return;
+        b.classList.add(P.ok ? 'right' : 'wrong'); if (!P.ok && !b.dataset.tried) fehlerG++; b.dataset.tried = 1;
+        const chat = el('div', 'g-chat'); chat.append(el('b', null, '🤖 So könnte Kiro antworten:'), el('span', null, P.a));
+        const chips = el('div'); KRIT.forEach((t, q) => chips.appendChild(el('span', 'g-chip' + (P.k[q] ? '' : ' bad'), (P.k[q] ? '✔ ' : '✘ ') + t)));
+        const fb = el('p', 'fb ' + (P.ok ? 'ok' : 'no'), P.w + (P.ok ? '' : ' Probier einen anderen Prompt!'));
+        out.replaceChildren(chat, chips, fb);
+        if (P.ok) { geloest = true; snd.ok(); kiro('yay', pick(LOB), 1800);
+          const nb = el('button', 'g-btn main', f + 1 < FAELLE.length ? 'Nächster Fall →' : 'Ergebnis'); nb.style.width = '100%';
+          nb.addEventListener('click', () => { if (tok()) return; f++; f < FAELLE.length ? fall() : ende(); }); out.appendChild(nb); }
+        else { snd.no(); kiro('no', 'Hmm, damit kann ich nicht viel anfangen…', 2200); }
+        out.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); });
+      list.appendChild(b); }
+  }
+  function ende() {
+    g.replaceChildren(el('b', 'g-tag', 'Spiel · Prompt-Detektiv · Ergebnis'),
+      el('p', null, 'Fall gelöst, Detektiv! ' + (fehlerG ? 'Du hast ' + fehlerG + (fehlerG === 1 ? ' Umweg' : ' Umwege') + ' gebraucht. ' : 'Du hast jeden Fall sofort gelöst! ') + 'Ein guter Prompt sagt: Was will ich? Welche Infos braucht die KI? Wie lang und in welcher Form soll die Antwort sein?'));
+    const b = el('button', 'g-btn main', 'Weiter zur Quizfrage ↓'); b.style.width = '100%';
+    b.addEventListener('click', () => { if (!tok()) done(fehlerG); }); g.appendChild(b);
+  }
+  fall();
+}
+const SPIELE = { 'trainieren': spielTrainieren, 'echt-oder-ki': spielEchtOderKI, 'prompt-detektiv': spielPromptDetektiv };
+
+/* ---------- Karte / Panel ---------- */
+let current = -1, cardTok = 0;
+const panel = $('panel');
+const tiles = [];
+function renderCount() {
+  $('count').textContent = nSolved() + ' / ' + N; $('stars').textContent = '★ ' + totalStars();
+  tiles.forEach((em, i) => { const s = starsOf(EXPONATE[i].id); em.textContent = (s ? starStr(s) + ' ' : '') + (i + 1) + '/' + N; });
+  const all = nSolved() === N; $('b-ende').hidden = !all; $('l-ende').hidden = !all;
+  $('bonus').textContent = '💎 ' + nBonus() + '/' + BONUS_N; $('bonus').hidden = !hall; wingBtn.hidden = false;
+  if (hall) hall.plaque(nSolved());
+}
+function solve(i) {
+  const e = EXPONATE[i]; if (solved.has(e.id)) return;
+  solved.add(e.id); sterne[e.id] = 3 - Math.min(2, fehler[e.id] || 0); save(); renderCount(); snd.ok();
+  $('p-stars').textContent = starStr(sterne[e.id]);
+  const all = nSolved() === N;
+  if (inHall()) { hall.light(i, true); hall.crystal(i, all); hall.react('yay');
+    hall.say(all ? '<b>Alle ' + N + ' Kristalle!</b> Die Tür hinten im Saal geht auf. Komm mit!' : pick(LOB) + ' Kristall <b>' + nSolved() + ' von ' + N + '</b>. ' + starStr(sterne[e.id]), 4500); }
+  else { if (hall) { hall.light(i, true); if (all) hall.openDoor(true); } if (all) snd.fanfare(); }
+}
+function renderQuiz(e) {
+  const box = $('p-ans'); box.replaceChildren(); const fb = $('p-fb'); fb.textContent = ''; fb.className = 'fb';
+  e.antworten.forEach((a, k) => { const b = document.createElement('button'); b.className = 'ans'; b.textContent = a;
+    b.addEventListener('click', () => {
+      [...box.children].forEach(x => x.classList.remove('wrong'));
+      if (k === e.richtig) { b.classList.add('right'); fb.textContent = 'Richtig! ' + e.erklaerung; fb.className = 'fb ok'; solve(current); }
+      else if (!solved.has(e.id)) { b.classList.add('wrong'); fehler[e.id] = (fehler[e.id] || 0) + 1; fb.textContent = 'Noch nicht. Lies den Merke-Satz noch einmal und versuch es nochmal.'; fb.className = 'fb no';
+        snd.no(); kiro('no', 'Hmm, noch nicht. <b>Tipp:</b> ' + e.merke, 5500); }
+    }); box.appendChild(b); });
+  if (solved.has(e.id)) { box.children[e.richtig].classList.add('right'); fb.textContent = 'Schon gelöst: ' + e.erklaerung; fb.className = 'fb ok'; }
+}
+// Filme und Links: nur geprüfte Seiten aus exponate.js, öffnen in einem neuen Tab
+function renderMedien(e) {
+  const box = $('p-medien'); box.replaceChildren(); const items = [];
+  for (const f of e.filme || []) items.push(['🎬 ', f.titel, f.url, f.quelle + (f.bis ? ' · online bis ' + f.bis : '')]);
+  for (const l of e.links || []) items.push(['🔗 ', l.titel, l.url, new URL(l.url).hostname.replace(/^www\./, '')]);
+  box.hidden = !items.length; if (!items.length) return;
+  const h = document.createElement('b'); h.textContent = e.filme ? 'Film ansehen' : 'Mehr dazu'; box.appendChild(h);
+  for (const [ico, t, url, info] of items) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = ico + t; const s = document.createElement('span'); s.textContent = info; a.appendChild(s); box.appendChild(a); }
+}
+function openCard(i, fromHall) {
+  current = (i + N) % N; const e = EXPONATE[current]; const tok = ++cardTok, stale = () => tok !== cardTok;
+  $('p-head').style.background = e.farbe; $('p-nr').textContent = 'Exponat ' + (current + 1) + ' von ' + N;
+  $('p-stars').textContent = solved.has(e.id) ? starStr(starsOf(e.id)) : '';
+  $('p-titel').textContent = e.titel; $('p-text').textContent = e.text; $('p-merke').textContent = e.merke; $('p-frage').textContent = e.frage;
+  renderMedien(e); renderQuiz(e);
+  const game = $('p-game'), quiz = $('p-quiz'); game.replaceChildren(); quiz.hidden = false;
+  const run = SPIELE[e.spiel];
+  if (run && !solved.has(e.id)) { quiz.hidden = true;
+    run(game, m => { fehler[e.id] = (fehler[e.id] || 0) + m; game.replaceChildren(); quiz.hidden = false; quiz.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, stale); }
+  else if (run) { const b = document.createElement('button'); b.className = 'g-replay'; b.textContent = '🎮 Spiel nochmal spielen';
+    b.addEventListener('click', () => run(game, () => game.replaceChildren(b), stale)); game.appendChild(b); }
+  panel.hidden = false; requestAnimationFrame(() => panel.classList.add('open'));
+  panel.querySelector('.body').scrollTop = 0; resetRead();
+  if (inHall()) { if (!fromHall) hall.focus(current); hall.say(e.kiro || '', 4000); }
+  if (location.hash !== '#' + e.id) history.replaceState(null, '', '#' + e.id);
+}
+function closeCard() { stimme.stop(); panel.classList.remove('open'); current = -1; cardTok++; setTimeout(() => { if (current < 0) panel.hidden = true; }, 360);
+  history.replaceState(null, '', document.body.classList.contains('list') ? '#liste' : '#halle'); }
+$('p-x').addEventListener('click', closeCard);
+const readBtn = $('p-read');
+function resetRead() { readBtn.textContent = '🔈 Vorlesen'; readBtn.setAttribute('aria-pressed', 'false'); }
+readBtn.addEventListener('click', () => {
+  if (readBtn.getAttribute('aria-pressed') === 'true') { stimme.stop(); return; }
+  if (!stimme.ok) { readBtn.textContent = 'Auf diesem Gerät gibt es keine deutsche Stimme.'; return; }
+  const e = EXPONATE[current], quiz = $('p-quiz').hidden ? '' : ' Frage: ' + e.frage + ' ' + e.antworten.map((a, k) => 'Antwort ' + (k + 1) + ': ' + a).join(' ');
+  if (stimme.speak(e.titel + '. ' + e.text + ' Merke: ' + e.merke + '.' + quiz, { kiro: false, force: true, end: resetRead })) {
+    readBtn.textContent = '⏹ Stopp'; readBtn.setAttribute('aria-pressed', 'true'); } });
+$('p-prev').addEventListener('click', () => openCard(current - 1));
+$('p-next').addEventListener('click', () => openCard(current + 1));
+$('prev').addEventListener('click', () => openCard(current < 0 ? N - 1 : current - 1));
+$('next').addEventListener('click', () => openCard(current < 0 ? 0 : current + 1));
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && current >= 0 && !$('urkunde').open) closeCard(); });
+
+/* ---------- Urkunde ---------- */
+function drawKiro(c) {
+  const cx = 80; c.clearRect(0, 0, 160, 200); c.lineWidth = 3; c.strokeStyle = '#cfc9bf';
+  const rr = (x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.stroke(); };
+  rr(cx - 30, 140, 20, 44, 10, '#f4f2ee'); rr(cx + 10, 140, 20, 44, 10, '#f4f2ee'); rr(cx - 36, 180, 30, 14, 6, '#ff6a3d'); rr(cx + 6, 180, 30, 14, 6, '#ff6a3d');
+  rr(cx - 60, 86, 20, 52, 10, '#ff6a3d'); rr(cx + 40, 86, 20, 52, 10, '#ff6a3d');
+  rr(cx - 42, 78, 84, 74, 32, '#f4f2ee'); c.fillStyle = '#5ef0ff'; c.beginPath(); c.arc(cx, 112, 11, 0, 7); c.fill();
+  c.strokeStyle = '#1b2030'; c.beginPath(); c.moveTo(cx, 18); c.lineTo(cx, 4); c.stroke(); c.fillStyle = '#ff6a3d'; c.beginPath(); c.arc(cx, 6, 6, 0, 7); c.fill();
+  c.strokeStyle = '#cfc9bf'; c.fillStyle = '#f4f2ee'; c.beginPath(); c.ellipse(cx, 50, 48, 36, 0, 0, 7); c.fill(); c.stroke();
+  rr(cx - 34, 34, 68, 30, 15, '#1b2030'); c.fillStyle = '#5ef0ff'; c.beginPath(); c.arc(cx - 14, 49, 6, 0, 7); c.arc(cx + 14, 49, 6, 0, 7); c.fill();
+}
+const dlg = $('urkunde');
+function openUrkunde() {
+  $('u-top').textContent = MUSEUM.titel + ' · ' + MUSEUM.untertitel.split('·')[0].trim();
+  $('u-lead').textContent = URK; $('u-wing').hidden = false;
+  $('u-text').textContent = 'Du hast alle ' + N + ' Exponate in „' + MUSEUM.titel + '“ gelöst und ' + totalStars() + ' von ' + (N * 3) + ' Sternen gesammelt.' + (nBonus() ? ' Dazu ' + nBonus() + ' von ' + BONUS_N + ' geheimen Kristallen 💎.' : '');
+  $('u-stars').textContent = '★'.repeat(Math.round(totalStars() / N));
+  $('u-date').textContent = new Date().toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+  drawKiro($('u-kiro').getContext('2d')); $('u-reset').textContent = 'Neu starten für die nächste Person'; delete $('u-reset').dataset.armed;
+  if (!dlg.open) dlg.showModal();
+}
+$('u-close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => { if (inHall() && roomDone(HN)) setTimeout(() => kiro('wave', 'Siehst du das leuchtende Tor? Dahinter wartet <b>' + (LAST ? 'die Führerscheinprüfung' : raumName(HN + 1)) + '</b>!', 5000), 400); });
+$('u-reset').addEventListener('click', ev => { const b = ev.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich alle Lichter, Sterne und die Prüfung löschen? Nochmal tippen.'; return; }
+  try { for (const k of ['licht', 'sterne', 'bonus', 'halle', 'pruefung']) localStorage.removeItem('ki-museum:' + k); } catch (e) {}
+  location.hash = '#halle'; location.reload(); });
+
+/* ---------- Räume-Übersicht ---------- */
+function openRaeume() {
+  const box = $('ra-liste'); box.replaceChildren();
+  RAEUME.forEach((r, k) => { const n = k + 1, b = document.createElement('button'); b.className = 'ra-btn';
+    const done = roomDone(n), open = unlocked(n);
+    b.textContent = (done ? '✔ ' : open ? '🚪 ' : '🔒 ') + raumName(n) + (n === HN ? ' (du bist hier)' : '');
+    b.disabled = !open; if (!open) b.title = 'Löse zuerst Raum ' + (n - 1);
+    b.addEventListener('click', () => { $('raeume').close(); if (n !== HN) travel(n); }); box.appendChild(b); });
+  const p = document.createElement('button'); p.className = 'ra-btn'; p.disabled = !alleRaeume();
+  p.textContent = (pruefung ? '✔ ' : alleRaeume() ? '🎓 ' : '🔒 ') + 'Führerscheinprüfung' + (pruefung ? ' · Zertifikat' : '');
+  p.addEventListener('click', () => { $('raeume').close(); pruefung ? openZertifikat() : openPruefung(); }); box.appendChild(p);
+  $('raeume').showModal();
+}
+$('ra-close').addEventListener('click', () => $('raeume').close());
+
+/* ---------- Führerscheinprüfung (Theorie aus exponate.js) ---------- */
+const pdlg = $('pruefung');
+function openPruefung() {
+  if (pruefung) return openZertifikat();
+  if (!alleRaeume()) { $('pr-info').textContent = 'Die Prüfung öffnet sich, wenn alle ' + R + ' Räume gelöst sind.'; $('pr-fragen').replaceChildren(); $('pr-ok').hidden = true; pdlg.showModal(); return; }
+  $('pr-info').textContent = 'Kreuze bei jeder Frage eine Antwort an. Du bestehst mit mindestens ' + PRUEFUNG.mindestens + ' von ' + PRUEFUNG.fragen.length + ' Punkten. Du darfst es so oft versuchen, wie du willst.';
+  const ol = $('pr-fragen'); ol.replaceChildren(); $('pr-ok').hidden = false; $('pr-fb').textContent = ''; $('pr-fb').className = 'fb';
+  PRUEFUNG.fragen.forEach((f, q) => { const li = document.createElement('li'), fs = document.createElement('fieldset'), lg = document.createElement('legend');
+    lg.textContent = f.frage; fs.appendChild(lg);
+    f.antworten.forEach((a, k) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = 'pr' + q; r.value = k; l.append(r, ' ' + a); fs.appendChild(l); });
+    li.appendChild(fs); ol.appendChild(li); });
+  pdlg.showModal(); pdlg.scrollTop = 0;
+}
+$('pr-ok').addEventListener('click', () => {
+  const lis = [...$('pr-fragen').children], fb = $('pr-fb');
+  const wahl = lis.map((li, q) => { const r = li.querySelector('input:checked'); return r ? +r.value : -1; });
+  const offen = wahl.filter(w => w < 0).length;
+  if (offen) { fb.className = 'fb no'; fb.textContent = 'Noch ' + offen + (offen === 1 ? ' Frage ist' : ' Fragen sind') + ' ohne Antwort.'; return; }
+  let punkte = 0; lis.forEach((li, q) => { const ok = wahl[q] === PRUEFUNG.fragen[q].richtig; if (ok) punkte++; li.classList.toggle('pr-falsch', !ok); });
+  if (punkte >= PRUEFUNG.mindestens) {
+    pruefung = { punkte, von: PRUEFUNG.fragen.length, datum: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem('ki-museum:pruefung', JSON.stringify(pruefung)); } catch (e) {}
+    snd.fanfare(); pdlg.close(); openZertifikat();
+  } else { snd.no(); fb.className = 'fb no';
+    fb.textContent = punkte + ' von ' + PRUEFUNG.fragen.length + ' Punkten. Noch nicht bestanden. Die rot markierten Fragen schau dir in den Räumen nochmal an, dann versuch es wieder.'; }
+});
+$('pr-close').addEventListener('click', () => pdlg.close());
+
+/* ---------- Zertifikat der Schule mit Prüfcode ---------- */
+// Der Prüfcode hängt vom Namen und vom Prüfwort in exponate.js ab. Die Lehrkraft kann ihn unter #lehrer kontrollieren.
+function pruefcode(name) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, ' ') + '|' + M0.pruefwort; let a = 0x811c9dc5, b = 5381;
+  for (const ch of s) { const c = ch.codePointAt(0); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; }
+  const Z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o = '';
+  for (let i = 0; i < 3; i++) { o += Z[a % 32]; a = Math.floor(a / 32); }
+  for (let i = 0; i < 3; i++) { o += Z[b % 32]; b = Math.floor(b / 32); }
+  return 'KI-' + o.slice(0, 3) + '-' + o.slice(3);
+}
+const zdlg = $('zertifikat');
+function openZertifikat() {
+  if (!pruefung) return openPruefung();
+  $('z-module').replaceChildren(...RAEUME.map((r, k) => { const li = document.createElement('li'); li.textContent = (k + 1) + ' · ' + r.titel; return li; }));
+  $('z-datum').textContent = new Date(pruefung.datum).toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('z-schule').textContent = 'Klasse · ' + M0.schule; renderNr(); zdlg.showModal();
+}
+function renderNr() { const n = $('z-name').value; $('z-nr').textContent = n.trim() ? pruefcode(n) : '–'; }
+$('z-name').addEventListener('input', renderNr);
+$('z-print').addEventListener('click', () => { if (!$('z-name').value.trim()) { $('z-name').focus(); $('z-hinweis').textContent = 'Bitte zuerst deinen Namen eintragen.'; return; } $('z-hinweis').textContent = ''; window.print(); });
+$('z-close').addEventListener('click', () => zdlg.close());
+
+/* ---------- Für Lehrkräfte: Prüfcode kontrollieren ---------- */
+const ldlg = $('lehrer');
+function openLehrer() { $('l-erg').textContent = ''; ldlg.showModal(); }
+$('l-check').addEventListener('click', () => { const n = $('l-name').value, c = $('l-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), erg = $('l-erg');
+  if (!n.trim() || !c) { erg.className = 'fb no'; erg.textContent = 'Bitte Name und Code eingeben.'; return; }
+  const ok = pruefcode(n).replace(/-/g, '') === c; erg.className = 'fb ' + (ok ? 'ok' : 'no');
+  erg.textContent = ok ? '✔ Der Code passt zu diesem Namen.' : '✘ Der Code passt nicht. Name genau so schreiben wie auf dem Zertifikat.'; });
+$('l-close').addEventListener('click', () => { ldlg.close(); if (location.hash === '#lehrer') history.replaceState(null, '', '#halle'); });
+$('n-lehrer').addEventListener('click', openLehrer);
+function goFinale() { if (current >= 0) closeCard(); if (inHall()) hall.goFinale(); else openUrkunde(); }
+$('b-ende').addEventListener('click', goFinale);
+$('b-intro').addEventListener('click', () => { if (inHall()) hall.intro(); }); $('l-ende').addEventListener('click', openUrkunde);
+$('l-ende').textContent = LAST ? '🎓 Raum abschließen und zur Prüfung' : '🏆 Raum abschließen';
+
+/* ---------- Liste ---------- */
+const grid = $('grid');
+EXPONATE.forEach((e, i) => { const b = document.createElement('button'); b.className = 'tile';
+  const img = document.createElement('img'); img.alt = ''; img.src = posters[i].toDataURL('image/jpeg', .85);
+  const s = document.createElement('span'); s.textContent = e.titel; const em = document.createElement('em'); s.appendChild(em); tiles.push(em);
+  b.append(img, s); b.addEventListener('click', () => openCard(i)); grid.appendChild(b); });
+function setView(list) { document.body.classList.toggle('list', list); $('b-liste').setAttribute('aria-pressed', list); $('b-halle').setAttribute('aria-pressed', !list);
+  if (current < 0) history.replaceState(null, '', list ? '#liste' : '#halle'); if (!list && hall) hall.resize(); }
+$('b-liste').addEventListener('click', () => setView(true));
+$('b-halle').addEventListener('click', () => { if (!hall) return; setView(false); });
+
+/* ---------- 3D-Halle ---------- */
+let hall = null;
+try { const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) throw 0;
+  const THREE = await import('./vendor/three.module.min.js'); hall = buildHall(THREE); }
+catch (err) { console.warn(err); document.body.classList.add('nogl'); $('b-halle').disabled = true; }
+
+function buildHall(THREE) {
+  const W = 10, L = 6 + 3 * Math.ceil(N / 2), el = $('hall');
+  const BZ = -L / 2, DW = 1.6, DH = 2.4, RW = 6, RD = 5, H = 4.2;
+  const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); el.appendChild(renderer.domElement);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(); const sky = MUSEUM.himmel || '#d9d2c6'; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 14, 34);
+  const cam = new THREE.PerspectiveCamera(62, 1, .1, 80); cam.rotation.order = 'YXZ';
+  scene.add(new THREE.HemisphereLight('#fffaf0', '#8a7a66', 1.6)); const sun = new THREE.DirectionalLight('#fff', 1.2); sun.position.set(3, 8, 4); scene.add(sun);
+  const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const blockers = [];
+  // Boden aus Dielen
+  const fc = document.createElement('canvas'); fc.width = 256; fc.height = 256; const f = fc.getContext('2d');
+  for (let i = 0; i < 8; i++) { f.fillStyle = `hsl(32,38%,${46 + (i * 37 % 9)}%)`; f.fillRect(0, i * 32, 256, 32); f.fillStyle = 'rgba(0,0,0,.18)'; f.fillRect(0, i * 32 + 31, 256, 1); f.fillRect((i * 97) % 256, i * 32, 1, 32); }
+  const ft = tex(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 2, L / 2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshStandardMaterial({ map: ft, roughness: .8 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const wallM = new THREE.MeshStandardMaterial({ color: MUSEUM.wand || '#f3efe8', roughness: .95 });
+  const plane = (w, h, x, y, z, ry, mat = wallM) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
+  plane(L, H, -W / 2, H / 2, 0, Math.PI / 2); plane(L, H, W / 2, H / 2, 0, -Math.PI / 2); plane(W, H, 0, H / 2, L / 2, Math.PI);
+  // Rückwand mit Türöffnung (vorne zur Halle, hinten zum Abschlussraum)
+  const sideW = (W - DW) / 2;
+  for (const [z, ry] of [[BZ, 0], [BZ - .01, Math.PI]]) {
+    blockers.push(plane(sideW, H, -(DW / 2 + sideW / 2), H / 2, z, ry), plane(sideW, H, DW / 2 + sideW / 2, H / 2, z, ry), plane(DW, H - DH, 0, DH + (H - DH) / 2, z, ry));
+  }
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshStandardMaterial({ color: '#fbf9f5' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+  for (let z = -L / 2 + 3; z < L / 2 - 1; z += 3) { const s = new THREE.Mesh(new THREE.BoxGeometry(3, .04, .3), new THREE.MeshBasicMaterial({ color: '#fffbe8' })); s.position.set(0, 4.17, z); scene.add(s); }
+  // Titelwand (über der Tür)
+  const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 320; const t = tc.getContext('2d');
+  t.fillStyle = '#18181b'; let tfs = 120; do t.font = '800 ' + tfs + 'px system-ui,sans-serif'; while (tfs-- > 50 && t.measureText(MUSEUM.titel).width > 950); t.fillText(MUSEUM.titel, 40, 150); t.font = '500 44px system-ui,sans-serif'; t.fillStyle = '#5b5a57'; wrap(t, MUSEUM.untertitel, 44, 230, 940, 54);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), new THREE.MeshBasicMaterial({ map: tex(tc), transparent: true })); sign.position.set(0, 3.3, BZ + .02); scene.add(sign);
+  // Tür
+  const dark = new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: .5 });
+  for (const [w, h, x, y] of [[.12, DH + .12, -DW / 2 - .06, DH / 2], [.12, DH + .12, DW / 2 + .06, DH / 2], [DW + .24, .12, 0, DH + .06]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), dark); b.position.set(x, y, BZ); scene.add(b); }
+  const doorM = new THREE.MeshStandardMaterial({ color: '#33415c', roughness: .6 });
+  const doors = [-1, 1].map(s => { const d = new THREE.Mesh(new THREE.BoxGeometry(DW / 2 - .02, DH, .06), doorM); d.position.set(s * DW / 4, DH / 2, BZ + .04); d.userData.door = true; scene.add(d); return d; });
+  const pc = document.createElement('canvas'); pc.width = 512; pc.height = 256; const pctx = pc.getContext('2d'); const ptex = tex(pc);
+  const plaqueM = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .6), new THREE.MeshBasicMaterial({ map: ptex, transparent: true })); plaqueM.position.set(0, 1.55, BZ + .08); plaqueM.userData.door = true; scene.add(plaqueM);
+  function plaque(n) {
+    pctx.clearRect(0, 0, 512, 256); pctx.fillStyle = 'rgba(15,15,20,.88)'; pctx.beginPath(); pctx.roundRect(8, 8, 496, 240, 28); pctx.fill();
+    pctx.fillStyle = '#fff'; pctx.textAlign = 'center'; pctx.font = '700 40px system-ui,sans-serif'; pctx.fillText('🔒 Abschlussraum', 256, 88);
+    pctx.font = '800 64px system-ui,sans-serif'; pctx.fillStyle = '#7df9ff'; pctx.fillText('◆ ' + n + ' / ' + N, 256, 170);
+    pctx.font = '500 28px system-ui,sans-serif'; pctx.fillStyle = '#c9c6c0'; pctx.fillText('Sammle alle Kristalle', 256, 220); ptex.needsUpdate = true;
+  }
+  // Abschlussraum hinter der Tür
+  const rft = ft.clone(); rft.repeat.set(RW / 2, RD / 2); rft.needsUpdate = true;
+  const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ map: rft, roughness: .8 })); roomFloor.rotation.x = -Math.PI / 2; roomFloor.position.set(0, 0, BZ - RD / 2); scene.add(roomFloor);
+  const roomWall = new THREE.MeshStandardMaterial({ color: '#fbefd0', roughness: .95 });
+  blockers.push(plane(RD, H, -RW / 2, H / 2, BZ - RD / 2, Math.PI / 2, roomWall), plane(RD, H, RW / 2, H / 2, BZ - RD / 2, -Math.PI / 2, roomWall), plane(RW, H, 0, H / 2, BZ - RD, 0, roomWall));
+  const rceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), roomWall); rceil.rotation.x = Math.PI / 2; rceil.position.set(0, H, BZ - RD / 2); scene.add(rceil);
+  const gc2 = document.createElement('canvas'); gc2.width = 1024; gc2.height = 300; const g2 = gc2.getContext('2d'); g2.textAlign = 'center';
+  g2.fillStyle = '#b8860b'; g2.font = '900 150px system-ui,sans-serif'; g2.fillText('Geschafft!', 512, 160); g2.fillStyle = '#5b4a2a'; g2.font = '600 56px system-ui,sans-serif'; g2.fillText(URK + '!', 512, 250);
+  plane(4.4, 1.3, 0, 3.2, BZ - RD + .02, 0, new THREE.MeshBasicMaterial({ map: tex(gc2), transparent: true }));
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.45, .55, .9, 24), new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: .5 })); ped.position.set(0, .45, BZ - RD + 1.4); scene.add(ped);
+  const bigC = new THREE.Mesh(new THREE.OctahedronGeometry(.42), new THREE.MeshStandardMaterial({ color: '#ffd66e', emissive: '#ffb300', emissiveIntensity: .6, roughness: .2, flatShading: true })); bigC.position.set(0, 1.65, BZ - RD + 1.4); scene.add(bigC);
+  const ring = EXPONATE.map(e => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.09), new THREE.MeshStandardMaterial({ color: e.farbe, emissive: e.farbe, emissiveIntensity: .5, flatShading: true })); scene.add(m); return m; });
+  const roomLight = new THREE.PointLight('#ffd66e', 6, 7); roomLight.position.set(0, 3, BZ - RD / 2); scene.add(roomLight);
+  // Tor zur anderen Halle (linke Wand im Abschlussraum)
+  const toc = document.createElement('canvas'); toc.width = 512; toc.height = 800; const to = toc.getContext('2d'), tg = to.createRadialGradient(256, 400, 20, 256, 400, 420);
+  tg.addColorStop(0, '#fff'); tg.addColorStop(.25, '#c9a6ff'); tg.addColorStop(1, '#3b1f7a'); to.fillStyle = tg; to.fillRect(0, 0, 512, 800);
+  to.fillStyle = '#fff'; to.textAlign = 'center'; to.font = '800 64px system-ui,sans-serif'; to.fillText(LAST ? '🎓 Prüfung' : '🚪 Raum ' + (HN + 1), 256, 140);
+  to.font = '600 40px system-ui,sans-serif'; wrap(to, (LAST ? 'Führerscheinprüfung' : RAEUME[HN].titel) + ' →', 256, 210, 440, 48);
+  const portal = new THREE.Group(); portal.position.set(-RW / 2 + .06, 0, BZ - RD / 2); portal.rotation.y = Math.PI / 2; scene.add(portal);
+  const pGate = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.1), new THREE.MeshBasicMaterial({ map: tex(toc) })); pGate.position.set(0, 1.15, .03); pGate.userData.portal = true; portal.add(pGate);
+  for (const [w, h, x, y] of [[.12, 2.3, -.71, 1.15], [.12, 2.3, .71, 1.15], [1.54, .14, 0, 2.27]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .12), dark); b.position.set(x, y, 0); portal.add(b); }
+  // Plakate, Rahmen, Lampen
+  const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128; const gc = glowC.getContext('2d'); const rg = gc.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rg.addColorStop(0, 'rgba(255,214,110,1)'); rg.addColorStop(1, 'rgba(255,214,110,0)'); gc.fillStyle = rg; gc.fillRect(0, 0, 128, 128); const glowT = tex(glowC);
+  const spots = [], pickables = [];
+  EXPONATE.forEach((e, i) => {
+    const left = i % 2 === 0, row = Math.floor(i / 2), z = L / 2 - 4.5 - row * 3, x = left ? -W / 2 : W / 2, ry = left ? Math.PI / 2 : -Math.PI / 2, nx = left ? 1 : -1;
+    const g = new THREE.Group(); g.position.set(x + nx * .06, 1.75, z); g.rotation.y = ry; scene.add(g);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.94, .08), new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: .5 })); g.add(frame);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.82), new THREE.MeshBasicMaterial({ map: tex(posters[i]) })); p.position.z = .045; p.userData.idx = i; g.add(p); pickables.push(p);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial({ color: '#9a948a' })); lamp.position.set(0, 1.22, .14); g.add(lamp);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, opacity: 0 })); glow.scale.set(1.1, 1.1, 1); glow.position.copy(lamp.position); g.add(glow);
+    spots.push({ lamp, glow, wallX: x, nx, z, yaw: left ? Math.PI / 2 : -Math.PI / 2 });
+  });
+  function light(i, on) { const s = spots[i]; s.lamp.material.color.set(on ? '#ffd66e' : '#9a948a'); s.glow.material.opacity = on ? .9 : 0; }
+  EXPONATE.forEach((e, i) => light(i, solved.has(e.id)));
+  // Figur: kleiner Roboter "Kiro" aus einfachen Formen (Fuesse bei y = 0, Blick nach -z)
+  const robo = new THREE.Group(); robo.scale.setScalar(.85); scene.add(robo);
+  const mWhite = new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: .45 }), mOrange = new THREE.MeshStandardMaterial({ color: '#ff6a3d', roughness: .5 });
+  const mDark = new THREE.MeshStandardMaterial({ color: '#1b2030', roughness: .3 }), mEye = new THREE.MeshBasicMaterial({ color: '#5ef0ff' });
+  const mChest = new THREE.MeshStandardMaterial({ color: '#ff6a3d', emissive: '#5ef0ff', emissiveIntensity: 0, roughness: .4 });
+  const part = (geo, mat, x, y, z, parent = robo) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const limb = (x, y, len, mat, foot) => { const g = new THREE.Group(); g.position.set(x, y, 0); robo.add(g);
+    part(new THREE.CapsuleGeometry(.07, len, 4, 10), mat, 0, -len / 2 - .05, 0, g); if (foot) part(new THREE.BoxGeometry(.16, .07, .24), mOrange, 0, -len - .12, -.04, g); return g; };
+  const legL = limb(-.11, .48, .26, mWhite, true), legR = limb(.11, .48, .26, mWhite, true);
+  const body = new THREE.Group(); robo.add(body);
+  part(new THREE.CapsuleGeometry(.23, .28, 6, 16), mWhite, 0, .83, 0, body);
+  part(new THREE.CircleGeometry(.07, 20), mChest, 0, .9, -.231, body).rotation.y = Math.PI;
+  const armL = limb(-.29, 1.04, .26, mOrange), armR = limb(.29, 1.04, .26, mOrange); body.add(armL, armR);
+  const head = part(new THREE.SphereGeometry(.25, 24, 16), mWhite, 0, 1.42, 0, body); head.scale.set(1.1, .9, 1);
+  part(new THREE.SphereGeometry(.255, 24, 12, Math.PI * 1.2, Math.PI * .6, Math.PI * .32, Math.PI * .36), mDark, 0, 0, 0, head);
+  part(new THREE.SphereGeometry(.035, 10, 8), mEye, -.075 / 1.1, .011, -.262, head); part(new THREE.SphereGeometry(.035, 10, 8), mEye, .075 / 1.1, .011, -.262, head);
+  part(new THREE.CylinderGeometry(.012, .012, .14), mDark, 0, 1.69, 0, body);
+  const tip = part(new THREE.SphereGeometry(.045, 12, 10), new THREE.MeshBasicMaterial({ color: '#ff6a3d' }), 0, 1.78, 0, body);
+  const blobC = document.createElement('canvas'); blobC.width = blobC.height = 64; const bc = blobC.getContext('2d'); const bg = bc.createRadialGradient(32, 32, 0, 32, 32, 32);
+  bg.addColorStop(0, 'rgba(0,0,0,.35)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); bc.fillStyle = bg; bc.fillRect(0, 0, 64, 64);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({ map: tex(blobC), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; scene.add(shadow);
+  // Kristalle, die zu Kiro fliegen
+  const crystGeo = new THREE.OctahedronGeometry(.13), crystMat = new THREE.MeshStandardMaterial({ color: '#7df9ff', emissive: '#2bd9ff', emissiveIntensity: .9, roughness: .2, flatShading: true });
+  const flyers = []; let chestPulse = 0;
+  const chestBase = () => nSolved() / N * .9;
+  function fly(pos, mat, all) { const m = new THREE.Mesh(crystGeo, mat); m.position.copy(pos); scene.add(m); flyers.push({ m, from: pos.clone(), t: reduce ? 1 : 0, all }); }
+  function crystal(i, all) { fly(spots[i].lamp.getWorldPosition(new THREE.Vector3()), crystMat, all); }
+  // Geheime Kristalle: oben in einer Ecke, am Boden bei der Tür, auf einem Plakatrahmen
+  const bonusMat = new THREE.MeshStandardMaterial({ color: '#d29bff', emissive: '#a855f7', emissiveIntensity: .9, roughness: .2, flatShading: true });
+  const rowZ = r => L / 2 - 4.5 - r * 3, sx = HN % 2 ? 1 : -1;
+  const bonusSpots = [[sx * (W / 2 - .4), 3.75, L / 2 - .4], [-sx * (W / 2 - .4), .22, BZ + .4], [sx * (W / 2 - .2), 2.95, rowZ(Math.min(HN % 2 ? 2 : 1, Math.ceil(N / 2) - 1))]].map((p, k) => {
+    const id = 'h' + HN + '-' + k; if (bonus.has(id)) return null;
+    const m = new THREE.Mesh(crystGeo, bonusMat); m.position.set(...p); scene.add(m);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: '#c084fc', transparent: true, depthWrite: false, opacity: .5 })); glow.scale.set(.7, .7, 1); glow.position.copy(m.position); scene.add(glow);
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.copy(m.position); hit.userData.bonus = k; scene.add(hit);
+    return { id, m, glow, hit, y: p[1] }; });
+  const bonusHits = () => bonusSpots.filter(Boolean).map(b => b.hit);
+  function findBonus(k) { const b = bonusSpots[k]; if (!b) return; bonusSpots[k] = null; scene.remove(b.m, b.glow, b.hit);
+    bonus.add(b.id); saveBonus(); renderCount(); fly(b.m.position, bonusMat, false); react('yay'); const n = nBonus();
+    say('💎 <b>Geheimer Kristall!</b> ' + n + ' von ' + BONUS_N + ' gefunden.' + (n === BONUS_N ? ' Alle entdeckt, Detektiv!' : ''), 4000); }
+  // Konfetti
+  const CN = 180, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.07, .11), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CN); conf.visible = false; conf.frustumCulled = false; scene.add(conf);
+  const cdat = [], dummy = new THREE.Object3D(), ccol = new THREE.Color(), CCOL = ['#ff6a3d', '#ffd66e', '#5ef0ff', '#7b61ff', '#2a9d8f', '#e5487f'];
+  for (let k = 0; k < CN; k++) { conf.setColorAt(k, ccol.set(CCOL[k % CCOL.length])); cdat.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), s: Math.random() * 6 + 2 }); }
+  let confT = 0;
+  function confetti(x, z) { if (reduce) return; confT = 5; conf.visible = true;
+    for (const d of cdat) { d.p.set(x + (Math.random() - .5) * 3.5, 3 + Math.random() * 1.2, z + (Math.random() - .5) * 3.5); d.v.set((Math.random() - .5) * .6, -(.8 + Math.random() * .9), (Math.random() - .5) * .6); d.r.set(Math.random() * 6, Math.random() * 6, 0); } }
+  // Tür-Zustand
+  let doorIsOpen = nSolved() === N, doorT = doorIsOpen ? 1 : 0, finaleDone = false;
+  function openDoor(quiet) { if (doorIsOpen) return; doorIsOpen = true; if (!quiet) snd.door(); if (reduce) doorT = 1; }
+  // Sprechblase
+  const bub = $('bubble'); let bubT = 0; const pv = new THREE.Vector3();
+  function say(html, ms = 3500) { if (!html) return; bub.innerHTML = html; bub.classList.add('on'); bubT = ms / 1000; snd.blip(); stimme.speak(html); }
+  // Reaktionen
+  const rx = { kind: null, t: 0, dur: 0 };
+  function react(kind) { if (reduce) return; rx.kind = kind; rx.t = 0; rx.dur = kind === 'yay' ? 1 : kind === 'wave' ? 1.8 : .9; }
+  // Zustand: Figur, Ziel, Kamera
+  const me = { x: 0, z: L / 2 - 3.2, face: 0, tx: 0, tz: L / 2 - 3.2, faceAfter: null, walk: 0, phase: 0, path: [], faceFinal: null };
+  const view = { yaw: 0, pitch: -.22, focus: -1, userTurn: 0 };
+  const camPos = new THREE.Vector3(0, 2.4, L / 2), camLook = new THREE.Vector3(0, 1.2, 0), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
+  const clampXZ = (o, m) => { o.x = clamp(o.x, -W / 2 + m, W / 2 - m); o.z = clamp(o.z, -L / 2 + m, L / 2 - m); };
+  const clampRoom = (o, m) => { o.x = clamp(o.x, -RW / 2 + m, RW / 2 - m); o.z = clamp(o.z, BZ - RD + m, BZ - Math.min(m, .35)); };
+  const inRoom = z => z < BZ;
+  const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  function walkTo(x, z, faceAfter = null) { const o = { x, z }; me.path = [];
+    if (doorIsOpen && Math.abs(me.x) < .6 && Math.abs(me.z - BZ) < 1.2 && Math.abs(x) < .6) { o.x = clamp(x, -.5, .5); o.z = clamp(z, BZ - RD + .7, L / 2 - .7); }
+    else if (inRoom(me.z)) clampRoom(o, .7); else clampXZ(o, .7);
+    me.tx = o.x; me.tz = o.z; me.faceAfter = faceAfter; }
+  function goTo(x, z, faceAfter = null) {
+    const toRoom = doorIsOpen && inRoom(z), fromRoom = inRoom(me.z), o = { x, z };
+    toRoom ? clampRoom(o, .7) : clampXZ(o, .7);
+    me.path = toRoom === fromRoom ? [] : (fromRoom ? [{ x: 0, z: BZ - .7 }, { x: 0, z: BZ + .7 }] : [{ x: 0, z: BZ + .7 }, { x: 0, z: BZ - .7 }]);
+    me.path.push(o); me.faceFinal = faceAfter; nextWay(); }
+  function nextWay() { const p = me.path.shift(); me.tx = p.x; me.tz = p.z; me.faceAfter = me.path.length ? null : me.faceFinal; }
+  function leaveFocus() { if (view.focus >= 0) { view.yaw = spots[view.focus].yaw; view.focus = -1; } }
+  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let down = null;
+  const cvs = renderer.domElement;
+  cvs.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY, yaw: view.yaw, pitch: view.pitch, moved: false }; cvs.setPointerCapture(ev.pointerId); });
+  cvs.addEventListener('pointermove', ev => { if (!down) return; const dx = ev.clientX - down.x, dy = ev.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true;
+    if (down.moved) { if (view.focus >= 0) { view.yaw = down.yaw = spots[view.focus].yaw; view.focus = -1; }
+      view.yaw = down.yaw + dx * .006; view.pitch = clamp(down.pitch + dy * .004, -.6, .15); view.userTurn = 1.5; } });
+  cvs.addEventListener('pointerup', ev => { const d = down; down = null; if (!d || d.moved) return; hideHint(); idleT = 0;
+    const r = cvs.getBoundingClientRect(); v2.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam);
+    const hit = ray.intersectObjects([...pickables, floor, roomFloor, ...doors, plaqueM, pGate, ...bonusHits(), ...blockers])[0]; if (!hit) return; const o = hit.object;
+    if (o.userData.idx !== undefined) { focus(o.userData.idx); openCard(o.userData.idx, true); }
+    else if (o.userData.bonus !== undefined) findBonus(o.userData.bonus);
+    else if (o.userData.portal) { react('wave'); say(LAST ? 'Auf zur Führerscheinprüfung!' : 'Auf in Raum ' + (HN + 1) + '!', 1500); weiter(); }
+    else if (o.userData.door) { if (doorIsOpen) { leaveFocus(); goFinale(); } else { react('no'); say('Die Tür ist noch zu. Sammle alle Kristalle! <b>' + nSolved() + ' von ' + N + '</b>', 3500); } }
+    else if (o === floor || o === roomFloor) { leaveFocus(); goTo(hit.point.x, hit.point.z); } });
+  const keys = new Set(); addEventListener('keydown', ev => { if (intro.on) { if (/^(Escape|Enter| )$/.test(ev.key)) { ev.preventDefault(); endIntro(); } return; } if (document.body.classList.contains('list') || ev.target.closest('.panel,dialog')) return; if (/^(Arrow|w|a|s|d)/i.test(ev.key)) { keys.add(ev.key.toLowerCase()); ev.preventDefault(); idleT = 0; } });
+  addEventListener('keyup', ev => keys.delete(ev.key.toLowerCase()));
+  function focus(i) { const s = spots[i]; view.focus = i; goTo(s.wallX + s.nx * .95, s.z + s.nx * 1.15, s.yaw);
+    if (reduce) { me.path = []; me.x = me.tx = s.wallX + s.nx * .95; me.z = me.tz = s.z + s.nx * 1.15; me.face = s.yaw; } }
+  function goFinale() { leaveFocus(); const z = BZ - RD + 2.6; goTo(0, z, Math.PI);
+    if (reduce) { me.path = []; me.x = me.tx = 0; me.z = me.tz = z; me.face = Math.PI; } else say('Auf geht\'s in den Abschlussraum!', 2500); }
+  let hintT = setTimeout(hideHint, 9000); function hideHint() { clearTimeout(hintT); $('hint').style.opacity = 0; }
+  function resize() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 75 : 62; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(resize); ro.observe(el);
+  plaque(nSolved()); mChest.emissiveIntensity = chestBase();
+  let last = performance.now(), stepSign = false, idleT = 0, idleSaid = false, bonusSaid = false, clock = 0;
+  // Intro: Kamerafahrt, Kiro stellt das Museum vor
+  const KZ = L / 2 - 3.2, r0 = L / 2 - 4.5;
+  const SHOTS = [
+    { t: 0, p: [0, 3.6, L / 2 - .4], l: [0, 1, 0] },
+    { t: 3, p: [0, 1.5, KZ - 2.2], l: [0, 1.05, KZ] },
+    { t: 6.6, p: [0, 1.5, KZ - 2.2], l: [0, 1.05, KZ] },
+    { t: 8, p: [2.6, 1.9, r0 + 1], l: [-W / 2, 1.6, r0] },
+    { t: 11.8, p: [2.6, 1.9, r0 - 7], l: [-W / 2, 1.6, r0 - 8] },
+    { t: 13.4, p: [0, 1.7, BZ + 5], l: [0, 1.7, BZ] },
+    { t: 16.4, p: [0, 1.7, BZ + 4], l: [0, 1.7, BZ] },
+    { t: 18.2, p: [0, 1.25 + Math.sin(.22) * 4.3, KZ - 1.6 + Math.cos(.22) * 4.3], l: [0, 1.25, KZ - 1.6] }
+  ];
+  const LINES = [
+    [.5, 'Hallo! Ich bin <b>Kiro</b>, dein Guide im KI-Museum.', 'wave'],
+    [3.6, 'Hier lernst du, was künstliche Intelligenz kann und was nicht.', null],
+    [7.6, 'An jedem Plakat wartet ein Rätsel oder ein Spiel. Löst du es, geht die Lampe an.', null],
+    [12.8, 'Für jede Lösung bekommst du einen <b>Kristall</b>. Mit allen ' + N + ' öffnet sich diese Tür …', null],
+    [17, 'Los geht\'s! Tippe auf den Boden, dann laufe ich hin.', 'yay']
+  ];
+  const END = 20.5, intro = { on: false, t: 0, li: 0 }, ov = $('intro'), cap = $('intro-cap'), va = new THREE.Vector3(), vb = new THREE.Vector3();
+  function startIntro() { if (current >= 0) closeCard(); leaveFocus(); me.path = []; me.x = me.tx = 0; me.z = me.tz = KZ; me.face = 0; me.faceAfter = 0;
+    view.yaw = 0; view.pitch = -.22; intro.on = true; intro.t = 0; intro.li = 0; cap.innerHTML = ''; bub.classList.remove('on'); bubT = 0;
+    document.body.classList.add('intro'); ov.hidden = false; hideHint(); camPos.set(...SHOTS[0].p); camLook.set(...SHOTS[0].l); $('intro-skip').focus({ preventScroll: true }); }
+  function endIntro() { if (!intro.on) return; intro.on = false; document.body.classList.remove('intro'); ov.hidden = true; idleT = 0;
+    try { localStorage.setItem('ki-museum:intro', 'gesehen'); } catch (e) {}
+    say('Tippe auf den Boden oder auf ein Plakat!', 3500); }
+  function introStep(dt) { intro.t += dt; const t = intro.t;
+    while (intro.li < LINES.length && t >= LINES[intro.li][0]) { const [, txt, r] = LINES[intro.li++]; cap.innerHTML = txt; snd.blip(); stimme.speak(txt); if (r) react(r); }
+    let i = 0; while (i < SHOTS.length - 2 && t >= SHOTS[i + 1].t) i++;
+    const a = SHOTS[i], b = SHOTS[i + 1], q = clamp((t - a.t) / (b.t - a.t), 0, 1), e = q * q * (3 - 2 * q);
+    wantPos.lerpVectors(va.set(...a.p), vb.set(...b.p), e); wantLook.lerpVectors(va.set(...a.l), vb.set(...b.l), e);
+    if (t >= END) endIntro(); }
+  ov.addEventListener('click', endIntro);
+  let autoIntro = false; try { autoIntro = !localStorage.getItem('ki-museum:intro'); } catch (e) {}
+  autoIntro = autoIntro && HN === 1 && !reduce && (!location.hash || location.hash === '#halle');
+  if (autoIntro) setTimeout(startIntro, 400);
+  else setTimeout(() => { if (!inHall() || intro.on) return; react('wave'); say(HN > 1 && !nSolved() ? 'Willkommen in <b>' + MUSEUM.titel + '</b>! ' + MUSEUM.frage : nSolved() ? 'Willkommen zurück! Du hast schon <b>' + nSolved() + (nSolved() === 1 ? ' Kristall' : ' Kristalle') + '</b>.' : 'Hallo, ich bin <b>Kiro</b>! Tippe auf den Boden, dann laufe ich hin.', 4500); }, 900);
+  renderer.setAnimationLoop(now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    if (keys.size && !intro.on) { leaveFocus();
+      if (keys.has('arrowleft') || keys.has('a')) view.yaw += 1.8 * dt; if (keys.has('arrowright') || keys.has('d')) view.yaw -= 1.8 * dt;
+      const dir = (keys.has('arrowup') || keys.has('w')) ? 1 : (keys.has('arrowdown') || keys.has('s')) ? -1 : 0;
+      if (dir) walkTo(me.x - Math.sin(view.yaw) * .6 * dir, me.z - Math.cos(view.yaw) * .6 * dir); else if (me.faceAfter === null && !me.path.length) walkTo(me.x, me.z); }
+    // Figur bewegen
+    let dx = me.tx - me.x, dz = me.tz - me.z, dist = Math.hypot(dx, dz);
+    if (dist <= .03 && me.path.length) { nextWay(); dx = me.tx - me.x; dz = me.tz - me.z; dist = Math.hypot(dx, dz); }
+    const moving = dist > .03;
+    if (moving) { const step = Math.min(dist, 1.7 * dt); me.x += dx / dist * step; me.z += dz / dist * step; me.face += angDiff(Math.atan2(-dx, -dz), me.face) * Math.min(1, dt * 10); }
+    else if (me.faceAfter !== null) me.face += angDiff(me.faceAfter, me.face) * Math.min(1, dt * 6);
+    me.walk += ((moving ? 1 : 0) - me.walk) * Math.min(1, dt * 8); me.phase += dt * 9 * me.walk;
+    const sw = Math.sin(me.phase) * .6 * me.walk;
+    if (me.walk > .5 && (Math.sin(me.phase) > 0) !== stepSign) { stepSign = !stepSign; snd.step(); }
+    legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw * .8; armR.rotation.x = sw * .8;
+    body.position.y = Math.abs(Math.sin(me.phase)) * .04 * me.walk + Math.sin(now / 600) * .008; body.rotation.z = Math.sin(now / 900) * .02 * (1 - me.walk);
+    armL.rotation.z = 0; armR.rotation.z = 0; head.rotation.y = 0; let spin = 0;
+    if (rx.kind) { rx.t += dt; const p = Math.min(1, rx.t / rx.dur), env = Math.sin(Math.PI * p);
+      if (rx.kind === 'yay') { body.position.y += env * .3; spin = (1 - Math.cos(Math.PI * p)) * Math.PI; armL.rotation.z = -2.5 * env; armR.rotation.z = 2.5 * env; }
+      if (rx.kind === 'no') head.rotation.y = Math.sin(p * Math.PI * 6) * .45 * (1 - p);
+      if (rx.kind === 'wave') { armR.rotation.z = (2.4 + Math.sin(rx.t * 14) * .35) * Math.min(1, env * 3); armR.rotation.x = 0; }
+      if (p >= 1) rx.kind = null; }
+    tip.material.color.setHSL(.04, 1, .55 + Math.sin(now / 300) * .1);
+    robo.position.set(me.x, 0, me.z); robo.rotation.y = me.face + spin; shadow.position.x = me.x; shadow.position.z = me.z;
+    // Kristalle fliegen
+    for (let k = flyers.length - 1; k >= 0; k--) { const fl = flyers[k]; fl.t = Math.min(1, fl.t + dt / 1.3); const p = fl.t * fl.t * (3 - 2 * fl.t);
+      fl.m.position.set(fl.from.x + (me.x - fl.from.x) * p, fl.from.y + (.77 - fl.from.y) * p + Math.sin(Math.PI * p) * .9, fl.from.z + (me.z - fl.from.z) * p);
+      fl.m.rotation.y += dt * 8; fl.m.scale.setScalar(1 - p * .6);
+      if (fl.t >= 1) { scene.remove(fl.m); flyers.splice(k, 1); snd.crystal(); chestPulse = 1; if (fl.all) setTimeout(() => openDoor(), reduce ? 0 : 600); } }
+    chestPulse = Math.max(0, chestPulse - dt * 1.2); mChest.emissiveIntensity = chestBase() + chestPulse * 2;
+    // Tür, Abschlussraum
+    if (doorIsOpen && doorT < 1) doorT = Math.min(1, doorT + dt / 1.2);
+    const de = doorT * doorT * (3 - 2 * doorT); doors[0].position.x = -DW / 4 - de * (DW / 2 + .02); doors[1].position.x = DW / 4 + de * (DW / 2 + .02); plaqueM.visible = doorT < .05;
+    bigC.rotation.y += dt * .8; bigC.position.y = 1.65 + Math.sin(clock * 1.6) * .06;
+    ring.forEach((m, k) => { const a = clock * .5 + k / N * Math.PI * 2, lit = solved.has(EXPONATE[k].id); m.visible = lit; m.position.set(Math.cos(a) * .85, 1.65 + Math.sin(a * 2) * .08, bigC.position.z + Math.sin(a) * .85); m.rotation.y += dt * 2; });
+    if (inRoom(me.z) && me.z < BZ - 1.4 && !finaleDone) { finaleDone = true; confetti(me.x, me.z); snd.fanfare(); react('yay');
+      say('<b>Geschafft!</b> ' + URK + '!', 4000); setTimeout(openUrkunde, reduce ? 300 : 2800); }
+    if (!inRoom(me.z)) finaleDone = false;
+    if (confT > 0) { confT -= dt; for (let k = 0; k < CN; k++) { const d = cdat[k]; d.p.addScaledVector(d.v, dt); d.p.x += Math.sin(clock * 3 + k) * dt * .3; d.r.x += d.s * dt; d.r.y += d.s * dt * .7;
+        dummy.position.copy(d.p); dummy.rotation.copy(d.r); dummy.updateMatrix(); conf.setMatrixAt(k, dummy.matrix); } conf.instanceMatrix.needsUpdate = true; if (confT <= 0) conf.visible = false; }
+    // Hinweis bei Nichtstun
+    idleT += dt; if (!intro.on && idleT > 25 && !idleSaid && current < 0 && nSolved() < N) { idleSaid = true; react('wave'); say('Psst! Tippe auf ein Plakat. Dort wartet ein Kristall.', 4500); }
+    if (!intro.on && idleT > 60 && !bonusSaid && current < 0 && nBonus() < BONUS_N) { bonusSaid = true; react('wave'); say('Psst! Hier sind <b>3 geheime Kristalle</b> versteckt. Schau mal nach oben und in die Ecken!', 5500); }
+    for (const b of bonusSpots) if (b) { b.m.rotation.y += dt * 1.5; b.m.position.y = b.y + Math.sin(clock * 2 + b.y) * .04; b.glow.material.opacity = .35 + Math.sin(clock * 3 + b.y) * .2; }
+    // Kamera: hinter der Figur, beim Plakat davor
+    view.userTurn = Math.max(0, view.userTurn - dt);
+    if (intro.on) introStep(dt);
+    else if (view.focus >= 0) { const s = spots[view.focus], sh = (panel.classList.contains('open') && innerWidth > 600 ? 1.15 : 0) - .3;
+      wantPos.set(s.wallX + s.nx * 4.1, 1.8, s.z - s.nx * sh); wantLook.set(s.wallX, 1.55, s.z - s.nx * sh); }
+    else { if (moving && !down && view.userTurn <= 0) view.yaw += angDiff(me.face, view.yaw) * Math.min(1, dt * 1.5);
+      const cp = Math.cos(view.pitch), D = 4.3; wantLook.set(me.x - Math.sin(view.yaw) * 1.6, 1.25, me.z - Math.cos(view.yaw) * 1.6);
+      wantPos.set(wantLook.x + Math.sin(view.yaw) * cp * D, 1.25 - Math.sin(view.pitch) * D, wantLook.z + Math.cos(view.yaw) * cp * D);
+      inRoom(me.z) ? clampRoom(wantPos, .25) : clampXZ(wantPos, .25); wantPos.y = Math.min(3.9, wantPos.y); }
+    const k = reduce ? 1 : 1 - Math.pow(.01, dt); camPos.lerp(wantPos, k); camLook.lerp(wantLook, k);
+    cam.position.copy(camPos); cam.lookAt(camLook);
+    const listMode = document.body.classList.contains('list');
+    if (!listMode) renderer.render(scene, cam);
+    // Sprechblase über Kiro
+    if (bubT > 0) { bubT -= dt; if (bubT <= 0) bub.classList.remove('on'); }
+    if (bubT > 0 && !listMode) { pv.set(me.x, 1.72, me.z).project(cam); const w = el.clientWidth, h = el.clientHeight;
+      if (pv.z > 1) bub.style.visibility = 'hidden';
+      else { bub.style.visibility = ''; const bw = bub.offsetWidth, bh = bub.offsetHeight; let maxX = w - 8, maxY = h - 84;
+        if (panel.classList.contains('open')) { const pr = panel.getBoundingClientRect(); if (innerWidth > 600) maxX = pr.left - 8; else maxY = pr.top - 14; }
+        const x = clamp((pv.x + 1) / 2 * w, bw / 2 + 8, Math.max(bw / 2 + 8, maxX - bw / 2)), y = clamp((1 - pv.y) / 2 * h - 10, bh + 72, Math.max(bh + 72, maxY));
+        bub.style.left = x + 'px'; bub.style.top = y + 'px'; } }
+  });
+  return { light, focus, resize, say, react, crystal, openDoor, plaque, goFinale, intro: startIntro };
+}
+
+/* ---------- Start ---------- */
+renderCount();
+function route() { const h = location.hash.slice(1); const i = EXPONATE.findIndex(e => e.id === h);
+  if (h === 'liste' || !hall) setView(true); else if (h === 'halle' || !h) setView(false);
+  if (i >= 0) openCard(i); if (h === 'lehrer' && !ldlg.open) openLehrer(); }
+addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>
