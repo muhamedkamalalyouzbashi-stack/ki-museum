@@ -708,121 +708,121 @@ export const PRUEFUNG = {
     {
       frage: 'Was ist KI?',
       antworten: [
-        'Ein Roboter mit echten Gefühlen',
         'Ein Programm, das aus sehr vielen Beispielen gelernt hat',
-        'Ein besonders schneller Taschenrechner'
+        'Ein Programm, das wirklich versteht und denkt wie ein Mensch',
+        'Ein Programm, in das Menschen jede Antwort vorher eingetippt haben'
       ],
-      richtig: 1
+      richtig: 0
     },
     {
       frage: 'Welches Beispiel ist KI?',
-      antworten: [ 'Ein Lichtschalter', 'Ein Wecker', 'Die Gesichtserkennung am Handy' ],
+      antworten: [ 'Ein Taschenrechner, der Wurzeln zieht', 'Eine Ampel, die jede Minute umschaltet', 'Die Gesichtserkennung am Handy' ],
       richtig: 2
     },
     {
       frage: 'Wie schreibt ein Chatbot seine Antworten?',
       antworten: [
-        'Er schlägt die Antwort in einem großen Lexikon nach',
+        'Er kopiert immer eine fertige Antwort aus dem Internet',
         'Er sagt immer das nächste passende Wort voraus',
-        'Ein Mensch tippt im Hintergrund mit'
+        'Er kennt die Wahrheit, weil alle Fakten in ihm gespeichert sind'
       ],
       richtig: 1
     },
     {
       frage: '„Müll rein, Müll raus“ bedeutet:',
       antworten: [
-        'KI braucht sehr viel Strom',
+        'Unhöfliche Fragen führen zu unhöflichen Antworten',
         'Schlechte Trainingsdaten führen zu schlechten Ergebnissen',
-        'Man soll den Chatverlauf regelmäßig löschen'
+        'Alte Computer liefern schlechtere KI-Antworten'
       ],
       richtig: 1
     },
     {
       frage: 'Was gehört NICHT zu den 4 W eines guten Prompts?',
-      antworten: [ 'Wer', 'Wann', 'Wie' ],
-      richtig: 1
+      antworten: [ 'Für wen', 'Wie', 'Wann' ],
+      richtig: 2
     },
     {
       frage: 'Welcher Prompt ist am besten?',
       antworten: [
-        '„Hilf mir.“',
-        '„Erkläre Brüche.“',
-        '„Du bist Nachhilfelehrerin. Erkläre mir in 5 Schritten mit Beispiel, wie man Brüche kürzt. Ich bin in der 2. Klasse.“'
+        '„Du bist Nachhilfelehrerin. Erkläre mir in 5 Schritten mit Beispiel, wie man Brüche kürzt. Ich bin in der 2. Klasse.“',
+        '„Du bist ein Mathe-Profi. Schreib mir alles, was es über Brüche gibt, so lang wie möglich.“',
+        '„Brüche kürzen 2. Klasse schnell bitte“'
       ],
-      richtig: 2
+      richtig: 0
     },
     {
       frage: 'Die erste Antwort der KI passt nicht. Was tust du?',
       antworten: [
-        'Aufgeben, KI funktioniert eben nicht',
-        'Nachfragen und genauer beschreiben, was ich brauche',
-        'Die Antwort trotzdem verwenden'
+        'Genau dieselbe Frage noch einmal stellen',
+        'Eine andere KI fragen und deren Antwort ungeprüft nehmen',
+        'Nachfragen und genauer beschreiben, was ich brauche'
       ],
-      richtig: 1
+      richtig: 2
     },
     {
       frage: 'Welche KI-Nutzung bei einer Hausübung ist „rot“?',
       antworten: [
-        'Mich von der KI abfragen lassen',
+        'Mir eine Matheregel noch einmal anders erklären lassen',
         'Feedback auf meinen selbst geschriebenen Text holen',
-        'Die ganze Aufgabe von der KI machen lassen und als meine abgeben'
+        'Den Aufsatz von der KI schreiben lassen und ein paar Wörter ändern'
       ],
       richtig: 2
     },
     {
       frage: 'Was ist eine „Halluzination“ bei KI?',
       antworten: [
+        'Die KI versteht eine Frage wegen eines Tippfehlers falsch',
         'Die KI erfindet Fakten und klingt dabei ganz sicher',
-        'Die KI stürzt ab',
-        'Die KI zeigt besonders bunte Bilder'
+        'Die KI lügt absichtlich, weil sie dich täuschen will'
       ],
-      richtig: 0
+      richtig: 1
     },
     {
       frage: 'Welche Information gibst du niemals in einen Prompt ein?',
-      antworten: [ 'Das Thema meiner Hausübung', 'Mein Passwort', 'Meine Lieblingsfarbe' ],
-      richtig: 1
+      antworten: [ 'Meine Adresse und Telefonnummer', 'Das Thema meiner Hausübung', 'In welche Klasse ich gehe' ],
+      richtig: 0
     },
     {
       frage: 'Du siehst ein unglaubliches Video. Was ist die wichtigste Frage?',
       antworten: [
-        'Wie viele Likes hat es?',
         'Woher kommt es, und berichten seriöse Medien darüber?',
-        'Sieht es echt aus?'
+        'Wie viele Leute haben es schon geteilt?',
+        'Ist das Bild scharf und sieht es echt aus?'
       ],
-      richtig: 1
+      richtig: 0
     },
     {
       frage: 'Eine KI zeigt bei „Zeichne eine Chefin oder einen Chef“ fast immer Männer im Anzug. Das nennt man:',
-      antworten: [ 'Bias', 'Deepfake', 'Prompt' ],
-      richtig: 0
+      antworten: [ 'Halluzination', 'Deepfake', 'Bias' ],
+      richtig: 2
     },
     {
       frage: 'Wie kennzeichnest du ein KI-Bild richtig?',
       antworten: [
-        'Gar nicht, das merkt ja niemand',
+        'Nur mein Name darunter, weil ich den Prompt geschrieben habe',
         '„Bild erstellt mit Copilot“ und den Prompt dazu',
-        'Ich schreibe meinen Namen darunter'
+        'Gar nicht, wenn ich es danach selbst bearbeitet habe'
       ],
       richtig: 1
     },
     {
       frage: 'Darfst du ein Foto deiner Freundin posten, ohne sie zu fragen?',
       antworten: [
-        'Ja, wenn es ein schönes Foto ist',
-        'Nein, nur mit ihrer Erlaubnis',
-        'Ja, wenn ich es vorher mit KI verändere'
+        'Ja, wenn mein Profil privat ist',
+        'Ja, wenn ich ihr Gesicht vorher mit KI verändere',
+        'Nein, nur mit ihrer Erlaubnis'
       ],
-      richtig: 1
+      richtig: 2
     },
     {
       frage: 'Jemand teilt ein peinliches KI-Bild von einem Mitschüler. Was ist richtig?',
       antworten: [
-        'Weiterleiten, ist ja nur Spaß',
-        'Ignorieren und niemandem etwas sagen',
-        'Nicht teilen, einem Erwachsenen Bescheid sagen und melden'
+        'Nicht teilen, einem Erwachsenen Bescheid sagen und melden',
+        'Nicht teilen, aber niemandem etwas sagen, um keinen Ärger zu bekommen',
+        'Es dem Mitschüler weiterschicken, damit er Bescheid weiß'
       ],
-      richtig: 2
+      richtig: 0
     }
   ],
   // Teil 2: Praxis. Bestanden mit mindestens "mindestens" richtigen Aufgaben UND einer eigenen Regel in Ich-Form.
