@@ -6,6 +6,9 @@
 // kiro (ein Satz, den Roboter Kiro beim Plakat sagt),
 // spiel (optional: 'trainieren', 'echt-oder-ki' oder 'prompt-detektiv'),
 // filme (optional: [{ titel, quelle, url, bis, zusatz }]: nur geprüfte deutsche Filme, "bis" = online bis, zusatz: true = langer Film),
+//   Pro Film optional ein freiwilliges Film-Quiz (sperrt nichts):
+//   quiz: { achte: 'Worauf die Kinder beim Schauen achten sollen', fragen: [{ frage, antworten: [...], richtig, erklaerung }] }
+//   Fragen nur zu Dingen, die wirklich im Film vorkommen. Läuft der Film ab, Quiz mit entfernen.
 // links (optional: [{ titel, url }]).
 // Jeder Raum braucht mindestens 3 Exponate.
 // Motive: netz, lernen, alltag, chat, bild, schule, prompt, check, waage, schloss, quelle, mensch,

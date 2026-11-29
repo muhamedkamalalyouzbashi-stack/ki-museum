@@ -134,6 +134,10 @@ body.list .top{position:sticky;background:#18181b}
 .medien a{display:block;padding:10px 14px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
 .medien a:hover{border-color:var(--acc)}
 .medien a span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.fq{margin:-2px 0 6px;padding:10px 12px 2px;border-radius:12px;background:light-dark(#f4f1ea,#22252b)}
+.fq-achte{margin:0 0 10px;font-size:15px}
+.fq-frage{margin:6px 0 8px;font-weight:600}
+.fq .g-replay{margin-bottom:10px}
 /* Räume, Prüfung, Lehrkräfte */
 dialog.box{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.4)}
 dialog.box::backdrop,#zertifikat::backdrop{background:rgba(10,10,12,.6)}
@@ -767,12 +771,42 @@ function renderMedien(e) {
   const box = $('p-medien'); box.replaceChildren(); const items = [];
   // Kurze Filme zuerst; lange (zusatz: true) danach, mit Hinweis
   for (const f of [...(e.filme || [])].sort((a, b) => !!a.zusatz - !!b.zusatz))
-    items.push(['🎬 ', f.titel, f.url, (f.zusatz ? 'Langer Film, gut für zu Hause · ' : '') + f.quelle + (f.bis ? ' · online bis ' + f.bis : '')]);
+    items.push(['🎬 ', f.titel, f.url, (f.zusatz ? 'Langer Film, gut für zu Hause · ' : '') + f.quelle + (f.bis ? ' · online bis ' + f.bis : ''), f]);
   for (const l of e.links || []) items.push(['🔗 ', l.titel, l.url, new URL(l.url).hostname.replace(/^www\./, '')]);
   box.hidden = !items.length; if (!items.length) return;
   const h = document.createElement('b'); h.textContent = e.filme ? 'Film ansehen' : 'Mehr dazu'; box.appendChild(h);
-  for (const [ico, t, url, info] of items) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.textContent = ico + t; const s = document.createElement('span'); s.textContent = info; a.appendChild(s); box.appendChild(a); }
+  for (const [ico, t, url, info, f] of items) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = ico + t; const s = document.createElement('span'); s.textContent = info; a.appendChild(s); box.appendChild(a);
+    if (f && f.quiz && f.quiz.fragen && f.quiz.fragen.length) box.appendChild(filmQuiz(f)); }
+}
+// Freiwilliges Film-Quiz: "Achte darauf" vor dem Film, Fragen danach. Sperrt nichts, kostet keine Sterne.
+let filmOk = new Set();
+try { filmOk = new Set(JSON.parse(localStorage.getItem('ki-museum:filme') || '[]')); } catch (e) {}
+function filmQuiz(f) {
+  const q = f.quiz, wrap = document.createElement('div'); wrap.className = 'fq';
+  if (q.achte) { const p = document.createElement('p'); p.className = 'fq-achte'; p.textContent = '👀 Achte im Film darauf: ' + q.achte; wrap.appendChild(p); }
+  const btn = document.createElement('button'); btn.className = 'g-replay'; btn.setAttribute('aria-expanded', 'false');
+  const label = () => { btn.textContent = filmOk.has(f.url) ? '🏅 Film-Quiz geschafft · nochmal ansehen' : '🎬 Film-Quiz nach dem Film (' + q.fragen.length + ' Fragen, freiwillig)'; };
+  label(); wrap.appendChild(btn);
+  const body = document.createElement('div'); body.hidden = true; wrap.appendChild(body);
+  btn.addEventListener('click', () => { body.hidden = !body.hidden; btn.setAttribute('aria-expanded', String(!body.hidden)); });
+  const geloest = new Set(), ende = document.createElement('p'); ende.className = 'fb';
+  q.fragen.forEach((fr, n) => {
+    const h = document.createElement('p'); h.className = 'fq-frage'; h.textContent = (n + 1) + '. ' + fr.frage;
+    const ans = document.createElement('div'), fb = document.createElement('p'); fb.className = 'fb';
+    fr.antworten.forEach((a, k) => { const b = document.createElement('button'); b.className = 'ans'; b.textContent = a;
+      b.addEventListener('click', () => {
+        [...ans.children].forEach(x => x.classList.remove('wrong'));
+        if (k === fr.richtig) { b.classList.add('right'); fb.className = 'fb ok'; fb.textContent = 'Richtig! ' + (fr.erklaerung || ''); snd.ok(); geloest.add(n);
+          if (geloest.size === q.fragen.length) { ende.className = 'fb ok'; ende.textContent = '🏅 Film-Profi! Du hast im Film gut aufgepasst.';
+            if (!filmOk.has(f.url)) { filmOk.add(f.url); try { localStorage.setItem('ki-museum:filme', JSON.stringify([...filmOk])); } catch (e) {} }
+            label(); kiro('yay', 'Super aufgepasst! 🏅', 2500); } }
+        else { b.classList.add('wrong'); fb.className = 'fb no'; fb.textContent = 'Noch nicht. Denk an die Stelle im Film und versuch es nochmal.'; snd.no(); }
+      }); ans.appendChild(b); });
+    body.append(h, ans, fb);
+  });
+  body.appendChild(ende);
+  return wrap;
 }
 function openCard(i, fromHall) {
   current = (i + N) % N; const e = EXPONATE[current]; const tok = ++cardTok, stale = () => tok !== cardTok;
@@ -843,7 +877,7 @@ $('u-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('close', () => { if (inHall() && roomDone(HN)) setTimeout(() => kiro('wave', 'Siehst du das leuchtende Tor? Dahinter wartet <b>' + (LAST ? 'die Führerscheinprüfung' : raumName(HN + 1)) + '</b>!', 5000), 400); });
 $('u-reset').addEventListener('click', ev => { const b = ev.currentTarget;
   if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich alle Lichter, Sterne und die Prüfung löschen? Nochmal tippen.'; return; }
-  try { for (const k of ['licht', 'sterne', 'bonus', 'halle', 'pruefung']) localStorage.removeItem('ki-museum:' + k); } catch (e) {}
+  try { for (const k of ['licht', 'sterne', 'bonus', 'halle', 'pruefung', 'filme']) localStorage.removeItem('ki-museum:' + k); } catch (e) {}
   location.hash = '#halle'; location.reload(); });
 
 /* ---------- Räume-Übersicht ---------- */
