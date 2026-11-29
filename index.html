@@ -88,6 +88,12 @@ body.list .bubble{display:none}
 .g-chat b{display:block;font-size:13px;color:var(--soft)}
 .read{min-height:40px;padding:0 16px;margin:0 0 12px;border-radius:20px;border:2px solid var(--line);background:transparent;font-size:15px}
 .read[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.p-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.p-tools .read{margin:0}
+.go{min-height:40px;padding:0 16px;border-radius:20px;border:0;background:#c2410c;color:#fff;font-size:15px;font-weight:700}
+.panel h2:focus{outline:none}.panel h2:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fin{display:block;width:100%;min-height:48px;margin:6px 0 0;border:0;border-radius:12px;background:var(--gold);color:#18181b;font-weight:700;font-size:17px}
+.pager button.gold{background:var(--gold);border-color:var(--gold);color:#18181b;font-weight:700}
+#pr-fragen li.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .g-replay{width:100%;min-height:44px;margin:0 0 16px;border-radius:12px;border:2px dashed var(--line);background:transparent}
 #liste{display:none;padding:96px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
 body.list #liste{display:block}
@@ -227,7 +233,7 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 <div class="top">
   <div class="brand"><b id="t-titel">KI-Museum</b><span id="t-unter"></span></div>
   <div class="tools">
-    <span class="pill lights" aria-live="polite"><i class="dot"></i><span id="count">0 / 12</span><span class="lbl"> Lichter an</span><span class="star" id="stars">★ 0</span><span class="star" id="bonus" title="Geheime Kristalle">💎 0/3</span></span>
+    <span class="pill lights" aria-live="polite"><i class="dot"></i><span id="count">0 / 4</span><span class="lbl"> Stationen gelöst</span><span class="star" id="stars" title="Sterne für richtige Antworten beim ersten Versuch">★ 0</span><span class="star" id="bonus" title="Geheime Bonus-Kristalle in diesem Raum">💎 0/3</span></span>
     <button class="pill" id="b-wing" hidden></button>
     <button class="pill" id="b-ton" aria-label="Ton an oder aus" aria-pressed="true">🔊</button>
     <button class="pill" id="b-halle" aria-pressed="true">Halle</button>
@@ -265,19 +271,20 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 
 <aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="p-titel" hidden>
   <header id="p-head">
-    <div><div class="nr"><span id="p-nr"></span><span class="star" id="p-stars"></span></div><h2 id="p-titel"></h2></div>
+    <div><div class="nr"><span id="p-nr"></span><span class="star" id="p-stars"></span></div><h2 id="p-titel" tabindex="-1"></h2></div>
     <button class="x" id="p-x" aria-label="Schließen">×</button>
   </header>
   <div class="body">
-    <button class="read" id="p-read" aria-pressed="false">🔈 Vorlesen</button>
+    <div class="p-tools"><button class="read" id="p-read" aria-pressed="false">🔈 Vorlesen</button><button class="go" id="p-go"></button></div>
     <p id="p-text"></p>
-    <div class="merke"><b>Merke</b><span id="p-merke"></span></div>
     <div class="medien" id="p-medien" hidden></div>
+    <div class="merke" id="p-merke-box"><b>Merke</b><span id="p-merke"></span></div>
     <div id="p-game"></div>
     <div class="quiz" id="p-quiz">
       <h3 id="p-frage"></h3>
       <div id="p-ans"></div>
       <p class="fb" id="p-fb" aria-live="polite"></p>
+      <button class="fin" id="p-fin" hidden>🚪 Abschlussraum öffnen</button>
     </div>
     <div class="pager"><button id="p-prev">← Zurück</button><button id="p-next">Weiter →</button></div>
   </div>
@@ -375,7 +382,9 @@ const LAST = HN === R;
 let pruefung = null; try { pruefung = JSON.parse(localStorage.getItem('ki-museum:pruefung') || 'null'); } catch (e) {}
 const alleRaeume = () => RAEUME.every((r, k) => roomDone(k + 1));
 function travel(to) { try { localStorage.setItem('ki-museum:halle', String(to)); } catch (e) {} document.body.classList.add('fade');
-  setTimeout(() => { history.replaceState(null, '', '#halle'); location.reload(); }, reduce ? 0 : 450); }
+  // Die gewählte Ansicht (Halle oder Liste) bleibt im nächsten Raum erhalten
+  const ansicht = document.body.classList.contains('list') ? '#liste' : '#halle';
+  setTimeout(() => { history.replaceState(null, '', ansicht); location.reload(); }, reduce ? 0 : 450); }
 // Geheime Bonus-Kristalle (3 pro Halle, nur in der 3D-Halle zu finden)
 const BONUS_N = 3; let bonus = new Set();
 try { bonus = new Set(JSON.parse(localStorage.getItem('ki-museum:bonus') || '[]')); } catch (e) {}
@@ -574,6 +583,7 @@ function spielTrainieren(box, done, tok) {
     if (mem.lila === 'Gemüse') t += 'Die Weintrauben hält er für Gemüse, weil die Melanzani lila war. Kiro achtet nur auf die Farbe. Er versteht nicht, was Obst ist. Er hat nur ein Muster in deinen Beispielen gefunden. ';
     if (wrongTrain) t += 'Du hast Kiro ' + wrongTrain + (wrongTrain === 1 ? ' Beispiel' : ' Beispiele') + ' falsch gezeigt. Das hat er genauso falsch gelernt. ';
     t += 'So lernt KI: aus Beispielen. Mit mehr und besseren Beispielen würde Kiro besser raten.';
+    if (wrongTrain || mem.lila === 'Gemüse') t += ' 🔍 Entdeckt: Falsche oder einseitige Daten führen zu falschen Antworten. Ausprobieren kostet hier keine Sterne!';
     p.textContent = t;
     const b = el('button', 'g-btn main', 'Weiter zur Quizfrage ↓'); b.style.width = '100%';
     b.addEventListener('click', () => { if (!tok()) done(wrongTrain); });
@@ -702,14 +712,15 @@ function spielPromptDetektiv(box, done, tok) {
 const SPIELE = { 'trainieren': spielTrainieren, 'echt-oder-ki': spielEchtOderKI, 'prompt-detektiv': spielPromptDetektiv };
 
 /* ---------- Karte / Panel ---------- */
-let current = -1, cardTok = 0;
+let current = -1, cardTok = 0, opener = null;
 const panel = $('panel');
 const tiles = [];
 function renderCount() {
   $('count').textContent = nSolved() + ' / ' + N; $('stars').textContent = '★ ' + totalStars();
   tiles.forEach((em, i) => { const s = starsOf(EXPONATE[i].id); em.textContent = (s ? starStr(s) + ' ' : '') + (i + 1) + '/' + N; });
   const all = nSolved() === N; $('b-ende').hidden = !all; $('l-ende').hidden = !all;
-  $('bonus').textContent = '💎 ' + nBonus() + '/' + BONUS_N; $('bonus').hidden = !hall; wingBtn.hidden = false;
+  const bl = document.createElement('span'); bl.className = 'lbl'; bl.textContent = ' Bonus';
+  $('bonus').replaceChildren('💎', bl, ' ' + nBonus() + '/' + BONUS_N); $('bonus').hidden = !hall; wingBtn.hidden = false;
   if (hall) hall.plaque(nSolved());
 }
 function solve(i) {
@@ -720,7 +731,15 @@ function solve(i) {
   if (inHall()) { hall.light(i, true); hall.crystal(i, all); hall.react('yay');
     hall.say(all ? '<b>Alle ' + N + ' Kristalle!</b> Die Tür hinten im Saal geht auf. Komm mit!' : pick(LOB) + ' Kristall <b>' + nSolved() + ' von ' + N + '</b>. ' + starStr(sterne[e.id]), 4500); }
   else { if (hall) { hall.light(i, true); if (all) hall.openDoor(true); } if (all) snd.fanfare(); }
+  renderNext();
 }
+// Nächster Schritt: am Ende nicht zurück zu Station 1, sondern zum offenen Plakat oder in den Abschlussraum
+const anderesOffen = () => EXPONATE.findIndex((e, k) => !solved.has(e.id) && k !== current);
+function renderNext() { const all = nSolved() === N, last = current === N - 1, b = $('p-next');
+  b.textContent = last ? (all ? '🚪 Abschlussraum →' : anderesOffen() >= 0 ? 'Zum offenen Plakat →' : '❓ Zur Frage ↓') : 'Weiter →'; b.classList.toggle('gold', last && all);
+  $('p-fin').hidden = !all; }
+function nextStep() { if (current >= 0 && current < N - 1) return openCard(current + 1);
+  if (nSolved() === N) return goFinale(); const k = anderesOffen(); k >= 0 ? openCard(k) : $('p-go').click(); }
 function renderQuiz(e) {
   const box = $('p-ans'); box.replaceChildren(); const fb = $('p-fb'); fb.textContent = ''; fb.className = 'fb';
   e.antworten.forEach((a, k) => { const b = document.createElement('button'); b.className = 'ans'; b.textContent = a;
@@ -735,7 +754,9 @@ function renderQuiz(e) {
 // Filme und Links: nur geprüfte Seiten aus exponate.js, öffnen in einem neuen Tab
 function renderMedien(e) {
   const box = $('p-medien'); box.replaceChildren(); const items = [];
-  for (const f of e.filme || []) items.push(['🎬 ', f.titel, f.url, f.quelle + (f.bis ? ' · online bis ' + f.bis : '')]);
+  // Kurze Filme zuerst; lange (zusatz: true) danach, mit Hinweis
+  for (const f of [...(e.filme || [])].sort((a, b) => !!a.zusatz - !!b.zusatz))
+    items.push(['🎬 ', f.titel, f.url, (f.zusatz ? 'Langer Film, gut für zu Hause · ' : '') + f.quelle + (f.bis ? ' · online bis ' + f.bis : '')]);
   for (const l of e.links || []) items.push(['🔗 ', l.titel, l.url, new URL(l.url).hostname.replace(/^www\./, '')]);
   box.hidden = !items.length; if (!items.length) return;
   const h = document.createElement('b'); h.textContent = e.filme ? 'Film ansehen' : 'Mehr dazu'; box.appendChild(h);
@@ -751,16 +772,25 @@ function openCard(i, fromHall) {
   const game = $('p-game'), quiz = $('p-quiz'); game.replaceChildren(); quiz.hidden = false;
   const run = SPIELE[e.spiel];
   if (run && !solved.has(e.id)) { quiz.hidden = true;
-    run(game, m => { fehler[e.id] = (fehler[e.id] || 0) + m; game.replaceChildren(); quiz.hidden = false; quiz.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, stale); }
+    // Ausprobieren im Spiel kostet keine Sterne; Sterne gibt es nur für die Quizfrage
+    run(game, () => { game.replaceChildren(); quiz.hidden = false; quiz.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, stale); }
   else if (run) { const b = document.createElement('button'); b.className = 'g-replay'; b.textContent = '🎮 Spiel nochmal spielen';
     b.addEventListener('click', () => run(game, () => game.replaceChildren(b), stale)); game.appendChild(b); }
+  $('p-go').textContent = run && !solved.has(e.id) ? '🎮 Deine Aufgabe: Spiel ↓' : '❓ Deine Aufgabe: Frage ↓';
+  renderNext();
+  if (panel.hidden || !panel.contains(document.activeElement)) opener = document.activeElement;
   panel.hidden = false; requestAnimationFrame(() => panel.classList.add('open'));
   panel.querySelector('.body').scrollTop = 0; resetRead();
+  $('p-titel').focus({ preventScroll: true });
   if (inHall()) { if (!fromHall) hall.focus(current); hall.say(e.kiro || '', 4000); }
   if (location.hash !== '#' + e.id) history.replaceState(null, '', '#' + e.id);
 }
 function closeCard() { stimme.stop(); panel.classList.remove('open'); current = -1; cardTok++; setTimeout(() => { if (current < 0) panel.hidden = true; }, 360);
-  history.replaceState(null, '', document.body.classList.contains('list') ? '#liste' : '#halle'); }
+  history.replaceState(null, '', document.body.classList.contains('list') ? '#liste' : '#halle');
+  if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true }); opener = null; }
+// Wegweiser: springt zum Merke-Satz, direkt darunter folgen Spiel und Frage
+$('p-go').addEventListener('click', () => { $('p-merke-box').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  const ziel = $('p-game').querySelector('button') || $('p-ans').querySelector('button'); if (ziel) ziel.focus({ preventScroll: true }); });
 $('p-x').addEventListener('click', closeCard);
 const readBtn = $('p-read');
 function resetRead() { readBtn.textContent = '🔈 Vorlesen'; readBtn.setAttribute('aria-pressed', 'false'); }
@@ -771,9 +801,10 @@ readBtn.addEventListener('click', () => {
   if (stimme.speak(e.titel + '. ' + e.text + ' Merke: ' + e.merke + '.' + quiz, { kiro: false, force: true, end: resetRead })) {
     readBtn.textContent = '⏹ Stopp'; readBtn.setAttribute('aria-pressed', 'true'); } });
 $('p-prev').addEventListener('click', () => openCard(current - 1));
-$('p-next').addEventListener('click', () => openCard(current + 1));
+$('p-next').addEventListener('click', nextStep);
+$('p-fin').addEventListener('click', () => goFinale());
 $('prev').addEventListener('click', () => openCard(current < 0 ? N - 1 : current - 1));
-$('next').addEventListener('click', () => openCard(current < 0 ? 0 : current + 1));
+$('next').addEventListener('click', () => current < 0 ? openCard(0) : nextStep());
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && current >= 0 && !$('urkunde').open) closeCard(); });
 
 /* ---------- Urkunde ---------- */
@@ -836,7 +867,10 @@ $('pr-ok').addEventListener('click', () => {
   const lis = [...$('pr-fragen').children], fb = $('pr-fb');
   const wahl = lis.map((li, q) => { const r = li.querySelector('input:checked'); return r ? +r.value : -1; });
   const offen = wahl.filter(w => w < 0).length;
-  if (offen) { fb.className = 'fb no'; fb.textContent = 'Noch ' + offen + (offen === 1 ? ' Frage ist' : ' Fragen sind') + ' ohne Antwort.'; return; }
+  lis.forEach((li, q) => li.classList.toggle('pr-offen', wahl[q] < 0));
+  if (offen) { const nr = wahl.map((w, q) => w < 0 ? q + 1 : 0).filter(Boolean); fb.className = 'fb no';
+    fb.textContent = nr.length === 1 ? 'Frage ' + nr[0] + ' hat noch keine Antwort. Sie ist gelb markiert.' : 'Die Fragen ' + nr.join(', ') + ' haben noch keine Antwort. Sie sind gelb markiert.';
+    const li = lis[nr[0] - 1]; li.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); li.querySelector('input').focus({ preventScroll: true }); return; }
   let punkte = 0; lis.forEach((li, q) => { const ok = wahl[q] === PRUEFUNG.fragen[q].richtig; if (ok) punkte++; li.classList.toggle('pr-falsch', !ok); });
   if (punkte >= PRUEFUNG.mindestens) {
     pruefung = { punkte, von: PRUEFUNG.fragen.length, datum: new Date().toISOString().slice(0, 10) };

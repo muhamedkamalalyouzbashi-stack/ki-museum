@@ -5,7 +5,7 @@
 // frage, antworten (genau 3), richtig (0, 1 oder 2), erklaerung,
 // kiro (ein Satz, den Roboter Kiro beim Plakat sagt),
 // spiel (optional: 'trainieren', 'echt-oder-ki' oder 'prompt-detektiv'),
-// filme (optional: [{ titel, quelle, url, bis }]: nur geprüfte deutsche Filme, "bis" = online bis),
+// filme (optional: [{ titel, quelle, url, bis, zusatz }]: nur geprüfte deutsche Filme, "bis" = online bis, zusatz: true = langer Film),
 // links (optional: [{ titel, url }]).
 // Jeder Raum braucht mindestens 3 Exponate.
 // Motive: netz, lernen, alltag, chat, bild, schule, prompt, check, waage, schloss, quelle, mensch,
@@ -74,6 +74,7 @@ export const RAEUME = [
         filme: [
           {
             titel: 'PUR+: Was kann künstliche Intelligenz? (24 Min.)',
+            zusatz: true,
             quelle: 'ZDFtivi',
             url: 'https://www.zdf.de/kinder/purplus/ki-was-kann-kuenstliche-intelligenz-100.html',
             bis: '25.1.2031'
@@ -222,6 +223,7 @@ export const RAEUME = [
         filme: [
           {
             titel: 'Team Timster: Wie funktioniert KI? Prompt erklärt (15 Min.)',
+            zusatz: true,
             quelle: 'KiKA',
             url: 'https://www.kika.de/team-timster/videos/zweihundertsiebzehn-wie-funktioniert-ki-prompt-erklaert-100',
             bis: '13.9.2028'
