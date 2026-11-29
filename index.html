@@ -144,6 +144,10 @@ dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
 .l-feld{display:block;margin:0 0 12px;font-weight:600}
 .l-feld input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit}
 .linkbtn{border:0;background:none;padding:8px 0;color:var(--soft);text-decoration:underline}
+.credit a,.credit3d a{color:inherit}
+.credit3d{position:fixed;left:12px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) - 15px);z-index:4;margin:0;font-size:11px;line-height:14px;color:#fff;text-shadow:0 1px 3px #000}
+body.list .credit3d,body.intro .credit3d{display:none}
+@media(max-width:700px){.credit3d{display:none}}
 /* Zertifikat (wie die Vorlage der Schule, A4 quer) */
 #zertifikat{width:min(1123px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:0;border-radius:20px;padding:16px;background:#FAFAF7;color:#043B76;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .zert{display:flex;border:2px solid #043B76;border-radius:18px;overflow:hidden;background:#fff;font-family:Inter,system-ui,sans-serif;color:#043B76;min-height:640px}
@@ -255,7 +259,9 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
   <div class="grid" id="grid"></div>
   <p class="note" id="note"></p>
   <p class="note"><button class="linkbtn" id="n-lehrer">Für Lehrkräfte: Prüfcode kontrollieren</button></p>
+  <p class="note credit" id="credit"></p>
 </main>
+<p class="credit3d" id="credit3d"></p>
 
 <aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="p-titel" hidden>
   <header id="p-head">
@@ -383,6 +389,13 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 $('t-titel').textContent = MUSEUM.titel;
 $('t-unter').textContent = MUSEUM.untertitel;
 $('note').textContent = MUSEUM.hinweis + ' Gespeichert werden nur Lichter, Sterne und Kristalle, und zwar nur in diesem Browser.';
+// Urheber und Lizenz (Name steht in exponate.js)
+{ const QUELLE = 'https://github.com/muhamedkamalalyouzbashi-stack/ki-museum', LIZ = 'https://creativecommons.org/licenses/by/4.0/deed.de';
+  const link = (href, text) => { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = text; return a; };
+  $('credit').append('Konzept und Umsetzung: ' + M0.autor + ', ' + M0.schule + '. Freie Nutzung und Anpassung unter der Lizenz ', link(LIZ, 'CC BY 4.0'),
+    '. Bitte dabei nennen: „KI-Museum“ von ' + M0.autor + ', CC BY 4.0, ', link(QUELLE, 'Quelle auf GitHub'), '. Das Schullogo ist davon ausgenommen.');
+  $('credit3d').append('KI-Museum von ' + M0.autor + ' · ' + M0.schule + ' · ', link(LIZ, 'CC BY 4.0'));
+  const meta = document.createElement('meta'); meta.name = 'author'; meta.content = M0.autor; document.head.appendChild(meta); }
 if (MUSEUM.frage) $('liste').querySelector('h1').textContent = MUSEUM.frage;
 if (MUSEUM.lead) $('liste').querySelector('.lead').textContent = MUSEUM.lead;
 const wingBtn = $('b-wing');

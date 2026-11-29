@@ -14,6 +14,8 @@
 export const MUSEUM = {
   titel: 'KI-Museum',
   schule: 'MS Absberggasse',
+  // Wird im Museum angezeigt. Bei Nutzung oder Weitergabe bitte nennen (Lizenz CC BY 4.0).
+  autor: 'Kamal Alyouzbashi',
   hinweis: 'Beispielinhalte für den Unterricht. Vor dem Einsatz von der Lehrkraft prüfen.',
   pruefwort: 'absberg-c6505d914638'
 };
