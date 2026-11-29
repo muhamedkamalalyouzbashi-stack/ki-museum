@@ -2,7 +2,7 @@
 
 Ein begehbares 3D-Museum zum Thema künstliche Intelligenz: 8 Räume (= 8 Module des KI-Führerscheins), Spiele, Quizfragen, Filme, eine Führerscheinprüfung und ein Zertifikat.
 
-**Konzept und Umsetzung: Kamal Alyouzbashi, MS Absberggasse (Wien)**
+**Konzept und Umsetzung: Kamal Alyouzbashi**
 
 👉 **Museum öffnen:** https://muhamedkamalalyouzbashi-stack.github.io/ki-museum/
 
@@ -12,13 +12,13 @@ Das KI-Museum steht unter der Lizenz **[Creative Commons Namensnennung 4.0 Inter
 
 Du darfst es nutzen, weitergeben und für deine Schule anpassen, **wenn du den Urheber nennst**. Zum Beispiel so:
 
-> „KI-Museum“ von Kamal Alyouzbashi (MS Absberggasse), CC BY 4.0, https://github.com/muhamedkamalalyouzbashi-stack/ki-museum
+> „KI-Museum“ von Kamal Alyouzbashi, CC BY 4.0, https://github.com/muhamedkamalalyouzbashi-stack/ki-museum
 
 Wenn du etwas verändert hast, schreib dazu: „verändert von …“.
 
 ### Ausgenommen von der Lizenz
 
-- **Schullogo** (`logo.png`): Rechte bei der MS Absberggasse. Bei eigener Nutzung bitte durch euer eigenes Logo ersetzen.
+- **Schullogo** (`logo.png`): Rechte bei der Schule. Bei eigener Nutzung bitte durch euer eigenes Logo ersetzen.
 - **three.js** (`vendor/`): MIT-Lizenz, siehe `vendor/THREE-LICENSE.txt`.
 - **Stimme** (`audio/`): erzeugt mit der freien Stimme [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) von Thorsten Müller (Piper-Modell `de_DE-thorsten-high`).
 - **Filme**: Sie sind nur verlinkt und gehören den Sendern (Planet Schule/WDR, ZDF, KiKA).

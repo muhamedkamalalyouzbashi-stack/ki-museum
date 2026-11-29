@@ -392,9 +392,9 @@ $('note').textContent = MUSEUM.hinweis + ' Gespeichert werden nur Lichter, Stern
 // Urheber und Lizenz (Name steht in exponate.js)
 { const QUELLE = 'https://github.com/muhamedkamalalyouzbashi-stack/ki-museum', LIZ = 'https://creativecommons.org/licenses/by/4.0/deed.de';
   const link = (href, text) => { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = text; return a; };
-  $('credit').append('Konzept und Umsetzung: ' + M0.autor + ', ' + M0.schule + '. Freie Nutzung und Anpassung unter der Lizenz ', link(LIZ, 'CC BY 4.0'),
+  $('credit').append('Konzept und Umsetzung: ' + M0.autor + '. Freie Nutzung und Anpassung unter der Lizenz ', link(LIZ, 'CC BY 4.0'),
     '. Bitte dabei nennen: „KI-Museum“ von ' + M0.autor + ', CC BY 4.0, ', link(QUELLE, 'Quelle auf GitHub'), '. Das Schullogo ist davon ausgenommen.');
-  $('credit3d').append('KI-Museum von ' + M0.autor + ' · ' + M0.schule + ' · ', link(LIZ, 'CC BY 4.0'));
+  $('credit3d').append('KI-Museum von ' + M0.autor + ' · ', link(LIZ, 'CC BY 4.0'));
   const meta = document.createElement('meta'); meta.name = 'author'; meta.content = M0.autor; document.head.appendChild(meta); }
 if (MUSEUM.frage) $('liste').querySelector('h1').textContent = MUSEUM.frage;
 if (MUSEUM.lead) $('liste').querySelector('.lead').textContent = MUSEUM.lead;

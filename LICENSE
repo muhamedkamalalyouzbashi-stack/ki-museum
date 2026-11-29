@@ -1,16 +1,16 @@
 KI-Museum · KI-Führerschein für 10- bis 14-Jährige
-Copyright (c) 2026 Kamal Alyouzbashi, MS Absberggasse
+Copyright (c) 2026 Kamal Alyouzbashi
 
 Dieses Werk ist lizenziert unter der Creative Commons Namensnennung 4.0 International Lizenz (CC BY 4.0).
 Kurzfassung: https://creativecommons.org/licenses/by/4.0/deed.de
 Lizenztext:  https://creativecommons.org/licenses/by/4.0/legalcode.de
 
 Namensnennung bei Nutzung oder Weitergabe, zum Beispiel:
-„KI-Museum“ von Kamal Alyouzbashi (MS Absberggasse), CC BY 4.0,
+„KI-Museum“ von Kamal Alyouzbashi, CC BY 4.0,
 https://github.com/muhamedkamalalyouzbashi-stack/ki-museum
 
 Ausgenommen von dieser Lizenz:
-- logo.png (Schullogo, Rechte bei der MS Absberggasse)
+- logo.png (Schullogo, Rechte bei der Schule)
 - vendor/ (three.js, MIT-Lizenz, siehe vendor/THREE-LICENSE.txt)
 - audio/ wurde mit der Stimme Thorsten-Voice von Thorsten Müller erzeugt
   (https://github.com/thorstenMueller/Thorsten-Voice)
