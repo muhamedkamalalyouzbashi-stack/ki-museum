@@ -10,6 +10,7 @@
 //   quiz: { achte: 'Worauf die Kinder beim Schauen achten sollen', fragen: [{ frage, antworten: [...], richtig, erklaerung }] }
 //   Fragen nur zu Dingen, die wirklich im Film vorkommen. Läuft der Film ab, Quiz mit entfernen.
 // links (optional: [{ titel, url }]).
+// Pro Raum: ziele = 2–4 Sätze "Ich kann …" (werden am Raumanfang und im Raum-Dialog gezeigt).
 // Jeder Raum braucht mindestens 3 Exponate.
 // Motive: netz, lernen, alltag, chat, bild, schule, prompt, check, waage, schloss, quelle, mensch,
 //         herz, stimme, sprache, gesicht, karte, controller, arzt, blitz
@@ -29,6 +30,12 @@ export const RAEUME = [
     untertitel: 'Raum 1 · Modul 1 des KI-Führerscheins',
     frage: 'Was ist künstliche Intelligenz?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann erklären, was KI ist: ein Werkzeug, das aus Beispielen Muster erkennt.',
+      'Ich kann Beispiele für KI in meinem Alltag nennen.',
+      'Ich kann sagen, warum mir eine App bestimmte Videos vorschlägt.'
+    ],
     plakat: 'Raum 1',
     wand: '#f3efe8',
     himmel: '#d9d2c6',
@@ -125,6 +132,12 @@ export const RAEUME = [
     untertitel: 'Raum 2 · Modul 2 des KI-Führerscheins',
     frage: 'Wie lernt eine KI?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann beschreiben, wie eine KI aus Beispielen lernt.',
+      'Ich kann erklären, warum ein Chatbot sicher klingt, auch wenn er sich irrt.',
+      'Ich kann erklären, warum gute Daten für eine KI so wichtig sind.'
+    ],
     plakat: 'Raum 2',
     wand: '#edf2f5',
     himmel: '#c9d6dd',
@@ -202,6 +215,12 @@ export const RAEUME = [
     untertitel: 'Raum 3 · Modul 3 des KI-Führerscheins',
     frage: 'Wie schreibe ich gute Anweisungen?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann einen Prompt mit den 4 W schreiben: Wer, Was, Wie, Für wen.',
+      'Ich kann der KI eine passende Rolle geben.',
+      'Ich kann eine Antwort durch Nachfragen verbessern.'
+    ],
     plakat: 'Raum 3',
     wand: '#eff0fa',
     himmel: '#cfd2e8',
@@ -270,6 +289,12 @@ export const RAEUME = [
     untertitel: 'Raum 4 · Modul 4 des KI-Führerscheins',
     frage: 'Wie hilft mir KI beim Lernen?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann KI zum Lernen nutzen: erst selbst denken, dann fragen, dann eigene Worte.',
+      'Ich kann sagen, wann ich eine Übersetzung prüfen muss.',
+      'Ich kann erklären, warum bei KI in der Medizin der Mensch entscheidet.'
+    ],
     plakat: 'Raum 4',
     wand: '#eef6ef',
     himmel: '#cbdccd',
@@ -365,6 +390,13 @@ export const RAEUME = [
     untertitel: 'Raum 5 · Modul 5 des KI-Führerscheins',
     frage: 'Wo macht KI Fehler?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann prüfen, ob ein Bild oder Video echt sein könnte, bevor ich es teile.',
+      'Ich kann wichtige Fakten mit einer zweiten Quelle prüfen.',
+      'Ich kann erklären, wie einseitige Daten zu unfairen Ergebnissen führen.',
+      'Ich weiß, welche Daten ich nie in eine KI-App eingebe.'
+    ],
     plakat: 'Raum 5',
     wand: '#f8efee',
     himmel: '#dfcdcb',
@@ -461,6 +493,12 @@ export const RAEUME = [
     untertitel: 'Raum 6 · Modul 6 des KI-Führerscheins',
     frage: 'Wer hat das gemacht?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann erklären, wem ein Bild oder Text gehört.',
+      'Ich kann freie Bilder finden und die Quelle richtig angeben.',
+      'Ich kann ein KI-Bild richtig kennzeichnen.'
+    ],
     plakat: 'Raum 6',
     wand: '#f6f1e4',
     himmel: '#ddd3bb',
@@ -549,6 +587,12 @@ export const RAEUME = [
     untertitel: 'Raum 7 · Modul 7 des KI-Führerscheins',
     frage: 'Was ist okay und was nicht?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich weiß, was ich tue, wenn jemand mit KI gemobbt wird.',
+      'Ich kann erklären, warum der Mensch entscheidet und nicht die KI.',
+      'Ich kann erkennen, wenn ein Spiel mich zum Weiterspielen oder Kaufen bringen will.'
+    ],
     plakat: 'Raum 7',
     wand: '#eef5f6',
     himmel: '#c7dadd',
@@ -632,6 +676,11 @@ export const RAEUME = [
     untertitel: 'Raum 8 · Modul 8 des KI-Führerscheins',
     frage: 'Welche Regeln gelten für mich?',
     lead: 'Lies, spiel und rätsle an jedem Plakat. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.',
+    // Lernziele: Was die Kinder nach diesem Raum können (Ich-Form, 2–4 Sätze)
+    ziele: [
+      'Ich kann eigene KI-Regeln in Ich-Form schreiben: konkret und machbar.',
+      'Ich weiß, wo ich Hilfe bekomme, wenn mich etwas belastet.'
+    ],
     plakat: 'Raum 8',
     wand: '#fbf3dc',
     himmel: '#e3d6b0',

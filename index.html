@@ -155,6 +155,16 @@ dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
 .pr-rm{margin:4px 0 4px 28px;font-weight:600}
 #pr-regel-box{padding:8px;border-radius:12px}#pr-regel-box.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .l-feld{display:block;margin:0 0 12px;font-weight:600}
+.ziele{margin:0 0 22px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);max-width:62ch}
+.ziele b{display:block;margin:0 0 6px}
+.ziele ul,#zi-liste,#u-ziele{margin:0;padding-left:1.2em}
+.ziele li,#zi-liste li{margin:4px 0}
+#u-ziele{text-align:left;list-style:none;padding:0;margin:10px auto 4px;max-width:46ch;font-size:15px}
+#u-ziele li{margin:3px 0}
+.u-code{margin:12px auto 0;max-width:420px;text-align:left}
+.u-code .l-feld input{color:var(--ink)}
+.u-codezeile{font-size:18px;margin:6px 0 0}
+.u-codezeile b{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
 .l-feld input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit}
 .linkbtn{border:0;background:none;padding:8px 0;color:var(--soft);text-decoration:underline}
 .credit a,.credit3d a{color:inherit}
@@ -241,6 +251,7 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
   <div class="brand"><b id="t-titel">KI-Museum</b><span id="t-unter"></span></div>
   <div class="tools">
     <span class="pill lights" aria-live="polite"><i class="dot"></i><span id="count">0 / 4</span><span class="lbl"> Stationen gelöst</span><span class="star" id="stars" title="Sterne für richtige Antworten beim ersten Versuch">★ 0</span><span class="star" id="bonus" title="Geheime Bonus-Kristalle in diesem Raum">💎 0/3</span></span>
+    <button class="pill" id="b-ziele" aria-label="Lernziele dieses Raums">🎯<span class="lbl"> Ziele</span></button>
     <button class="pill" id="b-wing" hidden></button>
     <button class="pill" id="b-ton" aria-label="Ton an oder aus" aria-pressed="true">🔊</button>
     <button class="pill" id="b-halle" aria-pressed="true">Halle</button>
@@ -268,6 +279,7 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
   <p class="fallback">Dein Gerät kann die 3D-Halle nicht anzeigen. Hier sind alle Exponate als Liste.</p>
   <h1>Was ist künstliche Intelligenz?</h1>
   <p class="lead">Zwölf Exponate zum Lesen, Spielen und Rätseln. Beantworte die Quizfrage richtig, dann geht das Licht an. Beim ersten Versuch gibt es drei Sterne.</p>
+  <div class="ziele" id="ziele-liste" hidden><b>🎯 Das kannst du nach diesem Raum:</b><ul></ul></div>
   <button class="endbtn" id="l-ende" hidden>🏆 Zur Urkunde</button>
   <div class="grid" id="grid"></div>
   <p class="note" id="note"></p>
@@ -303,15 +315,27 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
     <h2 id="u-titel">Urkunde</h2>
     <p class="cert-lead" id="u-lead">KI-Profi</p>
     <p id="u-text"></p>
+    <ul id="u-ziele"></ul>
     <div class="cert-stars" id="u-stars"></div>
     <p class="cert-date" id="u-date"></p>
     <canvas id="u-kiro" width="160" height="200" aria-hidden="true"></canvas>
+  </div>
+  <div class="u-code noprint">
+    <label class="l-feld">Dein Vorname für die Lehrkraft (wird nicht gespeichert)<input id="u-vorname" autocomplete="off"></label>
+    <p class="u-codezeile">Raum-Code: <b id="u-code">–</b></p>
+    <p class="u-note">Zeig den Code deiner Lehrkraft oder schreib ihn ins Heft.</p>
   </div>
   <div class="u-btns noprint">
     <button class="main" id="u-wing" hidden>🚪 Weiter</button>
     <button id="u-close">Schließen</button>
     <button class="reset" id="u-reset">Neu starten für die nächste Person</button>
   </div>
+</dialog>
+
+<dialog id="ziele" class="box" aria-labelledby="zi-titel">
+  <h2 id="zi-titel">🎯 Das lernst du hier</h2>
+  <ul id="zi-liste"></ul>
+  <div class="u-btns"><button class="main" id="zi-ok">Los geht's!</button></div>
 </dialog>
 
 <dialog id="raeume" class="box" aria-labelledby="ra-titel">
@@ -365,10 +389,10 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 </dialog>
 
 <dialog id="lehrer" class="box" aria-labelledby="l-titel">
-  <h2 id="l-titel">Für Lehrkräfte: Prüfcode kontrollieren</h2>
-  <p class="u-note">Name genau so eingeben, wie er auf dem Zertifikat steht.</p>
+  <h2 id="l-titel">Für Lehrkräfte: Code kontrollieren</h2>
+  <p class="u-note">Für die Führerschein-Nr. (KI-XXX-XXX) oder einen Raum-Code (z. B. R3-XXXX). Name genau so eingeben, wie das Kind ihn geschrieben hat.</p>
   <label class="l-feld">Name<input id="l-name" autocomplete="off"></label>
-  <label class="l-feld">Führerschein-Nr.<input id="l-code" autocomplete="off" placeholder="KI-XXX-XXX"></label>
+  <label class="l-feld">Führerschein-Nr. oder Raum-Code<input id="l-code" autocomplete="off" placeholder="KI-XXX-XXX oder R3-XXXX"></label>
   <p class="fb" id="l-erg" aria-live="polite"></p>
   <div class="u-btns"><button class="main" id="l-check">Prüfen</button><button id="l-close">Schließen</button></div>
 </dialog>
@@ -393,6 +417,20 @@ const MUSEUM = { hinweis: M0.hinweis, ...RAEUME[HN - 1], titel: raumName(HN), un
 const EXPONATE = MUSEUM.exponate, N = EXPONATE.length;
 const nSolved = () => EXPONATE.filter(e => solved.has(e.id)).length;
 const URK = 'Raum ' + HN + ' geschafft';
+// Lernziele des Raums: Box in der Liste, Ziele-Dialog (beim ersten Betreten von Raum 2–8 automatisch), Häkchen im Raum-Dialog
+const ZIELE = RAEUME[HN - 1].ziele || [];
+const zli = t => { const li = document.createElement('li'); li.textContent = t; return li; };
+if (ZIELE.length) { $('ziele-liste').hidden = false; $('ziele-liste').querySelector('ul').replaceChildren(...ZIELE.map(zli)); }
+$('b-ziele').hidden = !ZIELE.length;
+function openZiele() { $('zi-titel').textContent = '🎯 Das lernst du in Raum ' + HN; $('zi-liste').replaceChildren(...ZIELE.map(zli)); $('ziele').showModal(); }
+$('b-ziele').addEventListener('click', openZiele);
+$('zi-ok').addEventListener('click', () => $('ziele').close());
+// Beim ersten Betreten von Raum 2–8 die Ziele einmal zeigen (Raum 1 hat die Einführung)
+setTimeout(() => { let gesehen = [];
+  try { gesehen = JSON.parse(localStorage.getItem('ki-museum:ziele') || '[]'); } catch (e) {}
+  if (!ZIELE.length || HN === 1 || gesehen.includes(HN) || nSolved() || !['', '#halle', '#liste'].includes(location.hash) || document.querySelector('dialog[open]')) return;
+  try { localStorage.setItem('ki-museum:ziele', JSON.stringify([...gesehen, HN])); } catch (e) {}
+  openZiele(); }, 700);
 const LAST = HN === R;
 let pruefung = null; try { pruefung = JSON.parse(localStorage.getItem('ki-museum:pruefung') || 'null'); } catch (e) {}
 const alleRaeume = () => RAEUME.every((r, k) => roomDone(k + 1));
@@ -868,6 +906,8 @@ function openUrkunde() {
   $('u-top').textContent = MUSEUM.titel + ' · ' + MUSEUM.untertitel.split('·')[0].trim();
   $('u-lead').textContent = URK; $('u-wing').hidden = false;
   $('u-text').textContent = 'Du hast alle ' + N + ' Exponate in „' + MUSEUM.titel + '“ gelöst und ' + totalStars() + ' von ' + (N * 3) + ' Sternen gesammelt.' + (nBonus() ? ' Dazu ' + nBonus() + ' von ' + BONUS_N + ' geheimen Kristallen 💎.' : '');
+  $('u-ziele').replaceChildren(...ZIELE.map(t => zli('✔ ' + t)));
+  try { $('u-vorname').value = sessionStorage.getItem('ki-museum:vorname') || ''; } catch (e) {} renderRaumcode();
   $('u-stars').textContent = '★'.repeat(Math.round(totalStars() / N));
   $('u-date').textContent = new Date().toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
   drawKiro($('u-kiro').getContext('2d')); $('u-reset').textContent = 'Neu starten für die nächste Person'; delete $('u-reset').dataset.armed;
@@ -877,7 +917,7 @@ $('u-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('close', () => { if (inHall() && roomDone(HN)) setTimeout(() => kiro('wave', 'Siehst du das leuchtende Tor? Dahinter wartet <b>' + (LAST ? 'die Führerscheinprüfung' : raumName(HN + 1)) + '</b>!', 5000), 400); });
 $('u-reset').addEventListener('click', ev => { const b = ev.currentTarget;
   if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich alle Lichter, Sterne und die Prüfung löschen? Nochmal tippen.'; return; }
-  try { for (const k of ['licht', 'sterne', 'bonus', 'halle', 'pruefung', 'filme']) localStorage.removeItem('ki-museum:' + k); } catch (e) {}
+  try { for (const k of ['licht', 'sterne', 'bonus', 'halle', 'pruefung', 'filme', 'ziele']) localStorage.removeItem('ki-museum:' + k); sessionStorage.removeItem('ki-museum:vorname'); } catch (e) {}
   location.hash = '#halle'; location.reload(); });
 
 /* ---------- Räume-Übersicht ---------- */
@@ -957,6 +997,11 @@ function pruefcode(name) {
   for (let i = 0; i < 3; i++) { o += Z[b % 32]; b = Math.floor(b / 32); }
   return 'KI-' + o.slice(0, 3) + '-' + o.slice(3);
 }
+// Raum-Code: zeigt der Lehrkraft, dass ein Kind einen Raum geschafft hat (Name + Raum + Prüfwort)
+const raumcode = (name, n) => 'R' + n + '-' + pruefcode(name + '#raum' + n).replace(/-/g, '').slice(2, 6);
+function renderRaumcode() { const n = $('u-vorname').value; $('u-code').textContent = n.trim() ? raumcode(n, HN) : '–';
+  try { n.trim() ? sessionStorage.setItem('ki-museum:vorname', n) : sessionStorage.removeItem('ki-museum:vorname'); } catch (e) {} }
+$('u-vorname').addEventListener('input', renderRaumcode);
 const zdlg = $('zertifikat');
 function openZertifikat() {
   if (!pruefung) return openPruefung();
@@ -975,8 +1020,11 @@ const ldlg = $('lehrer');
 function openLehrer() { $('l-erg').textContent = ''; ldlg.showModal(); }
 $('l-check').addEventListener('click', () => { const n = $('l-name').value, c = $('l-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), erg = $('l-erg');
   if (!n.trim() || !c) { erg.className = 'fb no'; erg.textContent = 'Bitte Name und Code eingeben.'; return; }
+  const raum = /^R(\d)/.exec(c), nr = raum ? +raum[1] : 0;
+  if (raum) { const ok = nr >= 1 && nr <= R && raumcode(n, nr).replace(/-/g, '') === c; erg.className = 'fb ' + (ok ? 'ok' : 'no');
+    erg.textContent = ok ? '✔ Raum ' + nr + ' („' + RAEUME[nr - 1].titel + '“) ist geschafft. Der Code passt zu diesem Namen.' : '✘ Der Raum-Code passt nicht. Name genau so schreiben wie das Kind.'; return; }
   const ok = pruefcode(n).replace(/-/g, '') === c; erg.className = 'fb ' + (ok ? 'ok' : 'no');
-  erg.textContent = ok ? '✔ Der Code passt zu diesem Namen.' : '✘ Der Code passt nicht. Name genau so schreiben wie auf dem Zertifikat.'; });
+  erg.textContent = ok ? '✔ Die Führerschein-Nr. passt zu diesem Namen.' : '✘ Der Code passt nicht. Name genau so schreiben wie auf dem Zertifikat.'; });
 $('l-close').addEventListener('click', () => { ldlg.close(); if (location.hash === '#lehrer') history.replaceState(null, '', '#halle'); });
 $('n-lehrer').addEventListener('click', openLehrer);
 function goFinale() { if (current >= 0) closeCard(); if (inHall()) hall.goFinale(); else openUrkunde(); }

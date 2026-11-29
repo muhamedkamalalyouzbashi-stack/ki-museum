@@ -25,8 +25,12 @@ Wenn du etwas verändert hast, schreib dazu: „verändert von …“.
 
 ## Datenschutz
 
-Das Museum speichert nur den Spielfortschritt im Browser des Geräts (localStorage). Es gibt keine Anmeldung, kein Tracking und keine Daten, die an einen Server geschickt werden. Namen auf dem Zertifikat werden nicht gespeichert.
+Das Museum speichert nur den Spielfortschritt im Browser des Geräts (localStorage). Es gibt keine Anmeldung, kein Tracking und keine Daten, die an einen Server geschickt werden. Namen auf dem Zertifikat werden nicht gespeichert. Der Vorname für den Raum-Code bleibt nur, solange der Browser-Tab offen ist.
 
 ## Inhalte bearbeiten
 
-Alle Texte, Quizfragen, Filme, Links und die Prüfungsfragen stehen in `exponate.js`. Jeder Raum braucht mindestens 3 Exponate.
+Alle Texte, Lernziele, Quizfragen, Filme, Links und die Prüfungsfragen stehen in `exponate.js`. Jeder Raum braucht mindestens 3 Exponate.
+
+## Für Lehrkräfte
+
+Nach jedem Raum bekommt das Kind einen **Raum-Code** (z. B. `R3-XXXX`), am Ende die **Führerschein-Nr.** (`KI-XXX-XXX`). Beide lassen sich im Museum unter „Für Lehrkräfte: Code kontrollieren“ (Listenansicht, ganz unten) mit dem Vornamen prüfen.
