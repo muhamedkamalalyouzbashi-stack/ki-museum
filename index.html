@@ -391,6 +391,7 @@ $('t-unter').textContent = MUSEUM.untertitel;
 $('note').textContent = MUSEUM.hinweis + ' Gespeichert werden nur Lichter, Sterne und Kristalle, und zwar nur in diesem Browser.';
 // Urheber und Lizenz (Name steht in exponate.js)
 { const QUELLE = 'https://github.com/muhamedkamalalyouzbashi-stack/ki-museum', LIZ = 'https://creativecommons.org/licenses/by/4.0/deed.de';
+  M0.autor = M0.autor || 'Kamal Alyouzbashi'; // falls der Browser noch eine alte exponate.js gespeichert hat
   const link = (href, text) => { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = text; return a; };
   $('credit').append('Konzept und Umsetzung: ' + M0.autor + '. Freie Nutzung und Anpassung unter der Lizenz ', link(LIZ, 'CC BY 4.0'),
     '. Bitte dabei nennen: „KI-Museum“ von ' + M0.autor + ', CC BY 4.0, ', link(QUELLE, 'Quelle auf GitHub'), '. Das Schullogo ist davon ausgenommen.');
