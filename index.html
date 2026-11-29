@@ -93,7 +93,7 @@ body.list .bubble{display:none}
 .panel h2:focus{outline:none}.panel h2:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .fin{display:block;width:100%;min-height:48px;margin:6px 0 0;border:0;border-radius:12px;background:var(--gold);color:#18181b;font-weight:700;font-size:17px}
 .pager button.gold{background:var(--gold);border-color:var(--gold);color:#18181b;font-weight:700}
-#pr-fragen li.pr-offen{background:light-dark(#fff4d6,#3a3220)}
+#pr-fragen li.pr-offen,#pr-praxis li.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .g-replay{width:100%;min-height:44px;margin:0 0 16px;border-radius:12px;border:2px dashed var(--line);background:transparent}
 #liste{display:none;padding:96px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
 body.list #liste{display:block}
@@ -140,13 +140,16 @@ dialog.box::backdrop,#zertifikat::backdrop{background:rgba(10,10,12,.6)}
 dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
 .ra-btn{display:block;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;text-align:left;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:16px}
 .ra-btn:disabled{opacity:.55;cursor:not-allowed}
-#pr-fragen{padding-left:22px;margin:12px 0}
-#pr-fragen li{margin:0 0 12px;padding:4px 8px;border-radius:12px}
-#pr-fragen li.pr-falsch{background:light-dark(#fbe5e2,#3a1c19)}
-#pr-fragen fieldset{border:0;margin:0;padding:0}
-#pr-fragen legend{font-weight:700;margin-bottom:4px}
-#pr-fragen label{display:flex;gap:8px;align-items:flex-start;min-height:36px;padding:4px 0;cursor:pointer}
-#pr-fragen input{width:20px;height:20px;flex:none;margin-top:3px}
+#pr-fragen,#pr-praxis{padding-left:22px;margin:12px 0}
+#pr-fragen li,#pr-praxis li{margin:0 0 12px;padding:4px 8px;border-radius:12px}
+#pr-fragen li.pr-falsch,#pr-praxis li.pr-falsch{background:light-dark(#fbe5e2,#3a1c19)}
+#pr-fragen fieldset,#pr-praxis fieldset{border:0;margin:0;padding:0}
+#pr-fragen legend,#pr-praxis legend{font-weight:700;margin-bottom:4px}
+#pr-fragen label,#pr-praxis label{display:flex;gap:8px;align-items:flex-start;min-height:36px;padding:4px 0;cursor:pointer}
+#pr-fragen input,#pr-praxis input{width:20px;height:20px;flex:none;margin-top:3px}
+.pr-teil{margin:18px 0 0;font-size:20px}
+.pr-rm{margin:4px 0 4px 28px;font-weight:600}
+#pr-regel-box{padding:8px;border-radius:12px}#pr-regel-box.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .l-feld{display:block;margin:0 0 12px;font-weight:600}
 .l-feld input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit}
 .linkbtn{border:0;background:none;padding:8px 0;color:var(--soft);text-decoration:underline}
@@ -317,7 +320,15 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 <dialog id="pruefung" class="box" aria-labelledby="pr-titel">
   <h2 id="pr-titel">🎓 Führerscheinprüfung</h2>
   <p id="pr-info"></p>
-  <ol id="pr-fragen"></ol>
+  <div id="pr-teile">
+    <h3 class="pr-teil">Teil 1: Theorie</h3>
+    <ol id="pr-fragen"></ol>
+    <h3 class="pr-teil">Teil 2: Praxis</h3>
+    <p class="u-note" id="pr-praxis-info"></p>
+    <ol id="pr-praxis"></ol>
+    <label class="l-feld" id="pr-regel-box">✍️ Meine wichtigste KI-Regel (kommt auf dein Zertifikat)<input id="pr-regel" maxlength="90" autocomplete="off" placeholder="Ich …"></label>
+    <p class="fb" id="pr-regel-fb" aria-live="polite"></p>
+  </div>
   <p class="fb" id="pr-fb" aria-live="polite"></p>
   <div class="u-btns"><button class="main" id="pr-ok">Abgeben</button><button id="pr-close">Schließen</button></div>
 </dialog>
@@ -852,32 +863,53 @@ $('ra-close').addEventListener('click', () => $('raeume').close());
 
 /* ---------- Führerscheinprüfung (Theorie aus exponate.js) ---------- */
 const pdlg = $('pruefung');
+const PRAXIS = PRUEFUNG.praxis || { mindestens: 0, aufgaben: [] };
+// Eine Frage als Liste mit Auswahlknöpfen; name trennt Theorie (pr) und Praxis (pp)
+function frageLi(text, antworten, name) { const li = document.createElement('li'), fs = document.createElement('fieldset'), lg = document.createElement('legend');
+  lg.textContent = text; fs.appendChild(lg);
+  antworten.forEach((a, k) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = name; r.value = k; l.append(r, ' ' + a); fs.appendChild(l); });
+  li.appendChild(fs); return li; }
+// Der Computer prüft nur die Form der Regel; den Inhalt liest die Lehrkraft beim Unterschreiben
+function regelHinweis(t) { t = t.trim(); if (!t) return 'Schreib hier deine wichtigste Regel.';
+  if (!/^ich\b/i.test(t)) return 'Schreib sie in der Ich-Form, zum Beispiel: „Ich prüfe …“';
+  if (t.split(/\s+/).length < 4) return 'Sag noch genauer, was du tust.'; return ''; }
 function openPruefung() {
   if (pruefung) return openZertifikat();
-  if (!alleRaeume()) { $('pr-info').textContent = 'Die Prüfung öffnet sich, wenn alle ' + R + ' Räume gelöst sind.'; $('pr-fragen').replaceChildren(); $('pr-ok').hidden = true; pdlg.showModal(); return; }
-  $('pr-info').textContent = 'Kreuze bei jeder Frage eine Antwort an. Du bestehst mit mindestens ' + PRUEFUNG.mindestens + ' von ' + PRUEFUNG.fragen.length + ' Punkten. Du darfst es so oft versuchen, wie du willst.';
-  const ol = $('pr-fragen'); ol.replaceChildren(); $('pr-ok').hidden = false; $('pr-fb').textContent = ''; $('pr-fb').className = 'fb';
-  PRUEFUNG.fragen.forEach((f, q) => { const li = document.createElement('li'), fs = document.createElement('fieldset'), lg = document.createElement('legend');
-    lg.textContent = f.frage; fs.appendChild(lg);
-    f.antworten.forEach((a, k) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = 'pr' + q; r.value = k; l.append(r, ' ' + a); fs.appendChild(l); });
-    li.appendChild(fs); ol.appendChild(li); });
+  if (!alleRaeume()) { $('pr-info').textContent = 'Die Prüfung öffnet sich, wenn alle ' + R + ' Räume gelöst sind.'; $('pr-teile').hidden = true; $('pr-ok').hidden = true; pdlg.showModal(); return; }
+  $('pr-info').textContent = 'Die Prüfung hat zwei Teile. Du bestehst, wenn du in der Theorie mindestens ' + PRUEFUNG.mindestens + ' von ' + PRUEFUNG.fragen.length + ' Punkten hast, in der Praxis mindestens ' + PRAXIS.mindestens + ' von ' + PRAXIS.aufgaben.length + ' Aufgaben löst und deine eigene KI-Regel schreibst. Du darfst es so oft versuchen, wie du willst.';
+  $('pr-praxis-info').textContent = 'Hier wendest du an, was du gelernt hast. Nach dem Abgeben siehst du bei jeder Aufgabe, warum eine Antwort passt oder nicht.';
+  $('pr-teile').hidden = false; $('pr-ok').hidden = false; $('pr-fb').textContent = ''; $('pr-fb').className = 'fb'; $('pr-regel-fb').textContent = '';
+  $('pr-fragen').replaceChildren(...PRUEFUNG.fragen.map((f, q) => frageLi(f.frage, f.antworten, 'pr' + q)));
+  $('pr-praxis').replaceChildren(...PRAXIS.aufgaben.map((a, q) => { const li = frageLi(a.titel + ': ' + a.frage, a.antworten.map(x => x.text), 'pp' + q);
+    const rm = document.createElement('p'); rm.className = 'pr-rm'; rm.hidden = true; li.appendChild(rm); return li; }));
+  $('pr-regel-box').classList.remove('pr-offen');
   pdlg.showModal(); pdlg.scrollTop = 0;
 }
+$('pr-regel').addEventListener('input', () => { const h = regelHinweis($('pr-regel').value), fb = $('pr-regel-fb'); fb.className = 'fb ' + (h ? '' : 'ok'); fb.textContent = h || '✔ Gute Regel-Form!'; });
 $('pr-ok').addEventListener('click', () => {
-  const lis = [...$('pr-fragen').children], fb = $('pr-fb');
-  const wahl = lis.map((li, q) => { const r = li.querySelector('input:checked'); return r ? +r.value : -1; });
-  const offen = wahl.filter(w => w < 0).length;
-  lis.forEach((li, q) => li.classList.toggle('pr-offen', wahl[q] < 0));
-  if (offen) { const nr = wahl.map((w, q) => w < 0 ? q + 1 : 0).filter(Boolean); fb.className = 'fb no';
-    fb.textContent = nr.length === 1 ? 'Frage ' + nr[0] + ' hat noch keine Antwort. Sie ist gelb markiert.' : 'Die Fragen ' + nr.join(', ') + ' haben noch keine Antwort. Sie sind gelb markiert.';
-    const li = lis[nr[0] - 1]; li.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); li.querySelector('input').focus({ preventScroll: true }); return; }
-  let punkte = 0; lis.forEach((li, q) => { const ok = wahl[q] === PRUEFUNG.fragen[q].richtig; if (ok) punkte++; li.classList.toggle('pr-falsch', !ok); });
-  if (punkte >= PRUEFUNG.mindestens) {
-    pruefung = { punkte, von: PRUEFUNG.fragen.length, datum: new Date().toISOString().slice(0, 10) };
+  const theo = [...$('pr-fragen').children], prax = [...$('pr-praxis').children], fb = $('pr-fb');
+  const gewaehlt = li => { const r = li.querySelector('input:checked'); return r ? +r.value : -1; };
+  const wahlT = theo.map(gewaehlt), wahlP = prax.map(gewaehlt), hinweis = regelHinweis($('pr-regel').value);
+  theo.forEach((li, q) => li.classList.toggle('pr-offen', wahlT[q] < 0)); prax.forEach((li, q) => li.classList.toggle('pr-offen', wahlP[q] < 0));
+  $('pr-regel-box').classList.toggle('pr-offen', !!hinweis);
+  const fehlT = wahlT.map((w, q) => w < 0 ? q + 1 : 0).filter(Boolean), fehlP = wahlP.map((w, q) => w < 0 ? q + 1 : 0).filter(Boolean);
+  if (fehlT.length || fehlP.length || hinweis) {
+    const teile = [];
+    if (fehlT.length) teile.push((fehlT.length === 1 ? 'Theorie-Frage ' : 'Theorie-Fragen ') + fehlT.join(', '));
+    if (fehlP.length) teile.push((fehlP.length === 1 ? 'Praxis-Aufgabe ' : 'Praxis-Aufgaben ') + fehlP.join(', '));
+    if (hinweis) teile.push('deine KI-Regel');
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht fertig: ' + teile.join(', ') + '. Alles Fehlende ist gelb markiert.' + (hinweis ? ' Tipp zur Regel: ' + hinweis : '');
+    const ziel = fehlT.length ? theo[fehlT[0] - 1] : fehlP.length ? prax[fehlP[0] - 1] : $('pr-regel-box');
+    ziel.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); ziel.querySelector('input').focus({ preventScroll: true }); return; }
+  let punkte = 0; theo.forEach((li, q) => { const ok = wahlT[q] === PRUEFUNG.fragen[q].richtig; if (ok) punkte++; li.classList.toggle('pr-falsch', !ok); });
+  let praxis = 0; prax.forEach((li, q) => { const a = PRAXIS.aufgaben[q], ok = wahlP[q] === a.richtig; if (ok) praxis++; li.classList.toggle('pr-falsch', !ok);
+    const rm = li.querySelector('.pr-rm'); rm.hidden = false; rm.textContent = (ok ? '✔ ' : '✘ ') + a.antworten[wahlP[q]].rueckmeldung; });
+  if (punkte >= PRUEFUNG.mindestens && praxis >= PRAXIS.mindestens) {
+    pruefung = { punkte, von: PRUEFUNG.fragen.length, praxis, praxisVon: PRAXIS.aufgaben.length, regel: $('pr-regel').value.trim(), datum: new Date().toISOString().slice(0, 10) };
     try { localStorage.setItem('ki-museum:pruefung', JSON.stringify(pruefung)); } catch (e) {}
     snd.fanfare(); pdlg.close(); openZertifikat();
   } else { snd.no(); fb.className = 'fb no';
-    fb.textContent = punkte + ' von ' + PRUEFUNG.fragen.length + ' Punkten. Noch nicht bestanden. Die rot markierten Fragen schau dir in den Räumen nochmal an, dann versuch es wieder.'; }
+    fb.textContent = 'Theorie: ' + punkte + ' von ' + PRUEFUNG.fragen.length + ' (nötig: ' + PRUEFUNG.mindestens + '). Praxis: ' + praxis + ' von ' + PRAXIS.aufgaben.length + ' (nötig: ' + PRAXIS.mindestens + '). Noch nicht bestanden. Lies die Rückmeldungen bei den Praxis-Aufgaben, schau dir die rot markierten Fragen in den Räumen nochmal an und versuch es wieder.'; }
 });
 $('pr-close').addEventListener('click', () => pdlg.close());
 
@@ -896,6 +928,7 @@ function openZertifikat() {
   if (!pruefung) return openPruefung();
   $('z-module').replaceChildren(...RAEUME.map((r, k) => { const li = document.createElement('li'); li.textContent = (k + 1) + ' · ' + r.titel; return li; }));
   $('z-datum').textContent = new Date(pruefung.datum).toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (pruefung.regel && !$('z-regel').value) $('z-regel').value = pruefung.regel;
   $('z-schule').textContent = 'Klasse · ' + M0.schule; renderNr(); zdlg.showModal();
 }
 function renderNr() { const n = $('z-name').value; $('z-nr').textContent = n.trim() ? pruefcode(n) : '–'; }

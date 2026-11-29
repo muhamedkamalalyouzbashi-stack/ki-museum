@@ -824,5 +824,45 @@ export const PRUEFUNG = {
       ],
       richtig: 2
     }
-  ]
+  ],
+  // Teil 2: Praxis. Bestanden mit mindestens "mindestens" richtigen Aufgaben UND einer eigenen Regel in Ich-Form.
+  // Pro Aufgabe: frage, antworten (Liste von { text, rueckmeldung }), richtig (Nummer ab 0).
+  praxis: {
+    mindestens: 2,
+    aufgaben: [
+      {
+        titel: 'Prompt verbessern',
+        frage: 'Lena (12) braucht für ihr Referat eine einfache Erklärung, wie ein Vulkan ausbricht. Ihr Prompt lautet: „Schreib was über Vulkane.“ Welche Verbesserung ist am besten?',
+        antworten: [
+          { text: '„Schreib mir mein Referat über Vulkane, mit Einleitung und Schluss.“', rueckmeldung: 'Jetzt macht die KI Lenas Arbeit. Das ist bei der Ampel rot.' },
+          { text: '„Erkläre ganz genau und ausführlich alles über Vulkane.“', rueckmeldung: 'Es fehlt „Für wen“ und „Wie lang“. Die Antwort wird lang und schwierig.' },
+          { text: '„Du bist Erdkunde-Lehrerin. Erkläre in 5 kurzen Sätzen für eine 12-Jährige, wie ein Vulkan ausbricht, mit einem Beispiel.“', rueckmeldung: 'Alle 4 W sind drin: Wer, Was, Wie, Für wen.' },
+          { text: '„Ich heiße Lena Huber, wohne in der Hauptstraße 5 und brauche was über Vulkane.“', rueckmeldung: 'Private Daten gehören nie in einen Prompt, und die Aufgabe ist immer noch unklar.' }
+        ],
+        richtig: 2
+      },
+      {
+        titel: 'Quelle prüfen',
+        frage: 'Ein Chatbot schreibt dir: „Laut einer Studie aus dem Jahr 2025 schauen 9 von 10 Kindern jeden Tag 5 Stunden Videos.“ Du willst das in deinem Referat verwenden. Was ist der beste nächste Schritt?',
+        antworten: [
+          { text: 'Übernehmen, denn eine Studie wird genannt.', rueckmeldung: 'KI erfindet manchmal Studien und Zahlen, die echt klingen (Halluzination).' },
+          { text: 'Den Chatbot fragen: „Stimmt das wirklich?“', rueckmeldung: 'Die KI kann sich selbst nicht zuverlässig prüfen. Sie sagt oft einfach „Ja“.' },
+          { text: 'Die Studie selbst suchen (seriöse Webseite, Schulbuch, Lehrkraft). Findest du sie nicht, lässt du die Zahl weg.', rueckmeldung: 'Wichtige Fakten mit einer zweiten, echten Quelle prüfen.' },
+          { text: 'Die Zahl ein bisschen abrunden, dann stimmt sie eher.', rueckmeldung: 'Eine erfundene Zahl wird durch Runden nicht richtig.' }
+        ],
+        richtig: 2
+      },
+      {
+        titel: 'Fair handeln',
+        frage: 'Deine Freundin will mit einer KI-App ein lustiges Video machen, in dem euer Lehrer ein Lied singt, mit seinem Gesicht und seiner Stimme. Sie will es in die Klassengruppe schicken. Was ist richtig?',
+        antworten: [
+          { text: 'Das ist okay, wenn sie „mit KI gemacht“ darunterschreibt.', rueckmeldung: 'Kennzeichnen reicht nicht. Gesicht und Stimme einer echten Person nachmachen braucht ihre Erlaubnis.' },
+          { text: 'Nicht ohne Erlaubnis des Lehrers. Gesicht und Stimme nachzumachen kann ihn verletzen und ist ohne Erlaubnis nicht erlaubt.', rueckmeldung: 'Recht am eigenen Bild und Fairness-Check: Respekt.' },
+          { text: 'Das ist okay, wenn sie es nach einem Tag wieder löscht.', rueckmeldung: 'Was einmal geteilt ist, kann weitergeleitet werden. Löschen hilft dann nicht mehr.' },
+          { text: 'Das ist okay, solange der Lehrer es nicht sieht.', rueckmeldung: 'Heimlich macht es nicht fair. Es bleibt ein Fake von einer echten Person.' }
+        ],
+        richtig: 1
+      }
+    ]
+  }
 };
