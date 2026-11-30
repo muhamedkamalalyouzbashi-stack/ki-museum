@@ -20,6 +20,12 @@ export const MUSEUM = {
   schule: 'MS Absberggasse',
   // Urheber, wird im Museum angezeigt. Bei Nutzung oder Weitergabe bitte nennen (Lizenz CC BY 4.0).
   autor: 'Kamal Alyouzbashi',
+  // Impressum (Offenlegung) und Kontakt. ENTWURF: vor dem Einsatz mit der Schulleitung abstimmen.
+  // ort = Wohnort oder Sitz des Medieninhabers (leer lassen = wird nicht angezeigt), kontakt = Link oder E-Mail.
+  impressum: {
+    ort: '',
+    kontakt: 'https://github.com/muhamedkamalalyouzbashi-stack/ki-museum/issues'
+  },
   hinweis: 'Beispielinhalte für den Unterricht. Vor dem Einsatz von der Lehrkraft prüfen.',
   pruefwort: 'absberg-c6505d914638'
 };

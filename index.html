@@ -180,6 +180,9 @@ dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
 .pr-rm{margin:4px 0 4px 28px;font-weight:600}
 #pr-regel-box{padding:8px;border-radius:12px}#pr-regel-box.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .l-feld{display:block;margin:0 0 12px;font-weight:600}
+.im-text h3{font-size:17px;margin:18px 0 6px}
+.im-text p,.im-text li{font-size:15px;line-height:1.5}
+.im-text ul{padding-left:1.2em;margin:4px 0}
 .wdh{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:light-dark(#eef0ff,#262a40)}
 .wdh-frage{font-weight:600;margin:6px 0 10px}
 #woerter dl{margin:0}
@@ -377,6 +380,12 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
   <div class="u-btns"><button class="main" id="wo-close">Schließen</button></div>
 </dialog>
 
+<dialog id="impressum" class="box" aria-labelledby="im-titel">
+  <h2 id="im-titel">Impressum & Datenschutz</h2>
+  <div id="im-text" class="im-text"></div>
+  <div class="u-btns"><button class="main" id="im-close">Schließen</button></div>
+</dialog>
+
 <dialog id="raeume" class="box" aria-labelledby="ra-titel">
   <h2 id="ra-titel">Die 8 Räume des KI-Führerscheins</h2>
   <p class="u-note">Jeder Raum ist ein Modul. Der nächste Raum öffnet sich, wenn du alle Exponate im Raum davor gelöst hast.</p>
@@ -513,6 +522,8 @@ $('note').textContent = MUSEUM.hinweis + ' Gespeichert werden nur Lichter, Stern
   $('credit').append('Konzept und Umsetzung: ' + M0.autor + '. Freie Nutzung und Anpassung unter der Lizenz ', link(LIZ, 'CC BY 4.0'),
     '. Bitte dabei nennen: „KI-Museum“ von ' + M0.autor + ', CC BY 4.0, ', link(QUELLE, 'Quelle auf GitHub'), '. Das Schullogo ist davon ausgenommen.');
   $('credit3d').append('KI-Museum von ' + M0.autor + ' · ', link(LIZ, 'CC BY 4.0'));
+  const imLink = () => { const a = document.createElement('a'); a.href = '#impressum'; a.textContent = 'Impressum & Datenschutz'; a.addEventListener('click', ev => { ev.preventDefault(); openImpressum(); }); return a; };
+  $('credit').append(' ', imLink(), '.'); $('credit3d').append(' · ', imLink());
   const meta = document.createElement('meta'); meta.name = 'author'; meta.content = M0.autor; document.head.appendChild(meta); }
 if (MUSEUM.frage) $('liste').querySelector('h1').textContent = MUSEUM.frage;
 if (MUSEUM.lead) $('liste').querySelector('.lead').textContent = MUSEUM.lead;
@@ -1147,6 +1158,36 @@ $('l-check').addEventListener('click', () => { const n = $('l-name').value, c = 
   erg.textContent = ok ? '✔ Die Führerschein-Nr. passt zu diesem Namen.' : '✘ Der Code passt nicht. Name genau so schreiben wie auf dem Zertifikat.'; });
 $('l-close').addEventListener('click', () => { ldlg.close(); if (location.hash === '#lehrer') history.replaceState(null, '', '#halle'); });
 $('n-lehrer').addEventListener('click', openLehrer);
+/* ---------- Impressum & Datenschutz (Angaben in exponate.js unter MUSEUM.impressum) ---------- */
+const imdlg = $('impressum');
+function openImpressum() {
+  const I = M0.impressum || {}, box = $('im-text'); box.replaceChildren();
+  const h = t => { const x = document.createElement('h3'); x.textContent = t; box.appendChild(x); };
+  const p = (...teile) => { const x = document.createElement('p'); x.append(...teile); box.appendChild(x); return x; };
+  const ul = items => { const x = document.createElement('ul'); items.forEach(t => { const li = document.createElement('li'); li.textContent = t; x.appendChild(li); }); box.appendChild(x); };
+  const a = (href, t) => { const x = document.createElement('a'); x.href = href; x.target = '_blank'; x.rel = 'noopener noreferrer'; x.textContent = t; return x; };
+  const kontakt = I.kontakt ? (/^https?:/.test(I.kontakt) ? a(I.kontakt, 'Nachricht über GitHub') : a('mailto:' + I.kontakt, I.kontakt)) : null;
+  h('Impressum');
+  p('Medieninhaber und Verantwortlicher: ' + M0.autor + (I.ort ? ', ' + I.ort : ''));
+  if (kontakt) p('Kontakt: ', kontakt);
+  p('Grundlegende Richtung: ein kostenloses Lernangebot für Schüler:innen von 10 bis 14 Jahren zum sicheren, kritischen und fairen Umgang mit künstlicher Intelligenz.');
+  p('Lizenz: „KI-Museum“ von ' + M0.autor + ', ', a('https://creativecommons.org/licenses/by/4.0/deed.de', 'CC BY 4.0'), '. Ausgenommen sind das Schullogo, three.js (MIT-Lizenz) und die verlinkten Filme.');
+  h('Datenschutz');
+  p('Das KI-Museum braucht keine Anmeldung. Es gibt kein Konto, keine Cookies, kein Tracking und keine Werbung.');
+  p('Im Browser deines Geräts (localStorage) wird nur gespeichert:');
+  ul(['welche Plakate und Räume du gelöst hast, deine Sterne und Kristalle',
+    'dein Prüfungsergebnis und deine eigene KI-Regel',
+    'gelöste Film-Quiz, schon gesehene Lernziele und ob der Ton an ist']);
+  p('Diese Daten verlassen das Gerät nicht. Du löschst sie mit „Neu starten für die nächste Person“ oder in den Browser-Einstellungen.');
+  p('Nicht gespeichert werden: der Name auf dem Zertifikat, deine Klasse und dein Prompt in der Prompt-Werkstatt. Der Vorname für den Raum-Code bleibt nur, solange der Browser-Tab offen ist.');
+  p('Vorlesen: Die Stimme kommt aus Audiodateien dieser Seite oder aus der Stimme, die auf deinem Gerät eingebaut ist.');
+  p('Hosting: Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse. Mehr dazu: ', a('https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement', 'Datenschutzerklärung von GitHub'), '.');
+  p('Links zu Filmen und anderen Seiten (z. B. ZDF, KiKA, Planet Schule, Wikimedia Commons, Rat auf Draht) öffnen sich erst nach einem Klick in einem neuen Tab. Dort gelten die Datenschutzregeln dieser Seiten.');
+  imdlg.showModal();
+}
+const imHash = () => { if (location.hash === '#impressum') history.replaceState(null, '', document.body.classList.contains('list') ? '#liste' : '#halle'); };
+$('im-close').addEventListener('click', () => { imdlg.close(); imHash(); });
+imdlg.addEventListener('close', imHash);
 function goFinale() { if (current >= 0) closeCard(); if (inHall()) hall.goFinale(); else openUrkunde(); }
 $('b-ende').addEventListener('click', goFinale);
 $('b-intro').addEventListener('click', () => { if (inHall()) hall.intro(); }); $('l-ende').addEventListener('click', openUrkunde);
@@ -1459,7 +1500,7 @@ function buildHall(THREE) {
 renderCount();
 function route() { const h = location.hash.slice(1); const i = EXPONATE.findIndex(e => e.id === h);
   if (h === 'liste' || !hall) setView(true); else if (h === 'halle' || !h) setView(false);
-  if (i >= 0) openCard(i); if (h === 'lehrer' && !ldlg.open) openLehrer(); }
+  if (i >= 0) openCard(i); if (h === 'lehrer' && !ldlg.open) openLehrer(); if (h === 'impressum' && !imdlg.open) openImpressum(); }
 addEventListener('hashchange', route); route();
 }
 </script>
