@@ -95,6 +95,18 @@ body.list .bubble{display:none}
 .g-pic.right{border-color:var(--ok)}.g-pic.wrong{border-color:var(--bad)}
 .g-goal{border-radius:12px;padding:10px 12px;margin:0 0 10px;background:light-dark(#eef0ff,#262a40)}
 .g-goal b{display:block;font-size:13px;color:var(--soft)}
+.g-label{display:block;font-weight:700;margin:4px 0 6px}
+.g-text{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.g-checks{border:0;padding:0;margin:12px 0}
+.g-checks legend{font-weight:700;margin-bottom:6px;padding:0}
+.g-check{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:4px 0;font-weight:600}
+.g-check input{width:22px;height:22px;margin-top:2px;flex:none}
+.g-check span{font-weight:400;color:var(--soft)}
+.g-w{list-style:none;padding:0;margin:8px 0 12px}
+.g-w li{margin:6px 0;padding:8px 10px;border-radius:10px}
+.g-w li.ok{background:light-dark(#e3f4ea,#173326)}
+.g-w li.no{background:light-dark(#fff4d6,#3a3218)}
+.g-hinweis{font-size:13px;color:var(--soft);margin:10px 0 0}
 .g-prompt{font-size:15px}
 .g-chat{border-radius:14px 14px 14px 4px;padding:10px 12px;margin:10px 0 6px;background:light-dark(#f1efe9,#2a2a30);font-size:15px}
 .g-chat b{display:block;font-size:13px;color:var(--soft)}
@@ -168,6 +180,12 @@ dialog.box h2{margin:0 0 8px;font-size:26px;line-height:1.15}
 .pr-rm{margin:4px 0 4px 28px;font-weight:600}
 #pr-regel-box{padding:8px;border-radius:12px}#pr-regel-box.pr-offen{background:light-dark(#fff4d6,#3a3220)}
 .l-feld{display:block;margin:0 0 12px;font-weight:600}
+.wdh{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:light-dark(#eef0ff,#262a40)}
+.wdh-frage{font-weight:600;margin:6px 0 10px}
+#woerter dl{margin:0}
+#woerter dt{font-weight:800;margin:14px 0 2px;display:flex;align-items:center;gap:8px}
+#woerter dd{margin:0;color:var(--ink)}
+.w-hoer{min-width:44px;min-height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;font-size:15px}
 .ziele{margin:0 0 22px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);max-width:62ch}
 .ziele b{display:block;margin:0 0 6px}
 .ziele ul,#zi-liste,#u-ziele{margin:0;padding-left:1.2em}
@@ -307,7 +325,7 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
     <button class="x" id="p-x" aria-label="Schließen">×</button>
   </header>
   <div class="body">
-    <div class="p-tools"><button class="read" id="p-read" aria-pressed="false">🔈 Vorlesen</button><button class="go" id="p-go"></button></div>
+    <div class="p-tools"><button class="read" id="p-read" aria-pressed="false">🔈 Vorlesen</button><button class="go" id="p-go"></button><button class="read" id="p-woerter">📖 Wörter</button></div>
     <p id="p-text"></p>
     <div class="medien" id="p-medien" hidden></div>
     <div class="merke" id="p-merke-box"><b>Merke</b><span id="p-merke"></span></div>
@@ -348,14 +366,22 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 <dialog id="ziele" class="box" aria-labelledby="zi-titel">
   <h2 id="zi-titel">🎯 Das lernst du hier</h2>
   <ul id="zi-liste"></ul>
+  <div id="zi-wdh" class="wdh" hidden></div>
   <div class="u-btns"><button class="main" id="zi-ok">Los geht's!</button></div>
+</dialog>
+
+<dialog id="woerter" class="box" aria-labelledby="wo-titel">
+  <h2 id="wo-titel">📖 KI-Wörterbuch</h2>
+  <p class="u-note">Schwere Wörter einfach erklärt. Tippe auf 🔈, dann wird das Wort vorgelesen.</p>
+  <dl id="wo-liste"></dl>
+  <div class="u-btns"><button class="main" id="wo-close">Schließen</button></div>
 </dialog>
 
 <dialog id="raeume" class="box" aria-labelledby="ra-titel">
   <h2 id="ra-titel">Die 8 Räume des KI-Führerscheins</h2>
   <p class="u-note">Jeder Raum ist ein Modul. Der nächste Raum öffnet sich, wenn du alle Exponate im Raum davor gelöst hast.</p>
   <div id="ra-liste"></div>
-  <div class="u-btns"><button id="ra-close">Schließen</button></div>
+  <div class="u-btns"><button id="ra-woerter">📖 KI-Wörterbuch</button><button id="ra-close">Schließen</button></div>
 </dialog>
 
 <dialog id="pruefung" class="box" aria-labelledby="pr-titel">
@@ -412,7 +438,8 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
 </dialog>
 
 <script type="module">
-import { MUSEUM as M0, RAEUME, PRUEFUNG } from './exponate.js';
+import * as DATEN from './exponate.js';
+const { MUSEUM: M0, RAEUME, PRUEFUNG } = DATEN, WOERTERBUCH = DATEN.WOERTERBUCH || [];
 {
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -436,7 +463,21 @@ const ZIELE = RAEUME[HN - 1].ziele || [];
 const zli = t => { const li = document.createElement('li'); li.textContent = t; return li; };
 if (ZIELE.length) { $('ziele-liste').hidden = false; $('ziele-liste').querySelector('ul').replaceChildren(...ZIELE.map(zli)); }
 $('b-ziele').hidden = !ZIELE.length;
-function openZiele() { $('zi-titel').textContent = '🎯 Das lernst du in Raum ' + HN; $('zi-liste').replaceChildren(...ZIELE.map(zli)); $('ziele').showModal(); }
+function openZiele(mitWdh) { $('zi-titel').textContent = '🎯 Das lernst du in Raum ' + HN; $('zi-liste').replaceChildren(...ZIELE.map(zli));
+  $('zi-wdh').hidden = true; if (mitWdh) renderWdh(); $('ziele').showModal(); }
+// Wiederholung: beim ersten Betreten von Raum 2–8 eine zufällige Frage aus einem früheren Raum (zählt nicht, kostet nichts)
+function renderWdh() {
+  const alt = RAEUME.slice(0, HN - 1).flatMap((r, k) => r.exponate.map(e => [k + 1, e])); if (!alt.length) return;
+  const [nr, e] = alt[Math.floor(Math.random() * alt.length)], box = $('zi-wdh'), fb = document.createElement('p'), ans = document.createElement('div');
+  const h = document.createElement('b'); h.textContent = '🔁 Kurz wiederholt aus Raum ' + nr + ':';
+  const q = document.createElement('p'); q.className = 'wdh-frage'; q.textContent = e.frage; fb.className = 'fb'; let fertig = false;
+  e.antworten.forEach((a, k) => { const b = document.createElement('button'); b.className = 'ans'; b.textContent = a;
+    b.addEventListener('click', () => { if (fertig) return; fertig = true; ans.children[e.richtig].classList.add('right');
+      if (k === e.richtig) { fb.className = 'fb ok'; fb.textContent = 'Richtig, gut gemerkt! ' + e.erklaerung; snd.ok(); }
+      else { b.classList.add('wrong'); fb.className = 'fb no'; fb.textContent = 'Nicht ganz. Richtig ist: „' + e.antworten[e.richtig].replace(/[.!?]$/, '') + '“. ' + e.erklaerung; } });
+    ans.appendChild(b); });
+  box.replaceChildren(h, q, ans, fb); box.hidden = false;
+}
 $('b-ziele').addEventListener('click', openZiele);
 $('zi-ok').addEventListener('click', () => $('ziele').close());
 // Beim ersten Betreten von Raum 2–8 die Ziele einmal zeigen (Raum 1 hat die Einführung)
@@ -444,7 +485,7 @@ setTimeout(() => { let gesehen = [];
   try { gesehen = JSON.parse(localStorage.getItem('ki-museum:ziele') || '[]'); } catch (e) {}
   if (!ZIELE.length || HN === 1 || gesehen.includes(HN) || nSolved() || !['', '#halle', '#liste'].includes(location.hash) || document.querySelector('dialog[open]')) return;
   try { localStorage.setItem('ki-museum:ziele', JSON.stringify([...gesehen, HN])); } catch (e) {}
-  openZiele(); }, 700);
+  openZiele(true); }, 700);
 const LAST = HN === R;
 let pruefung = null; try { pruefung = JSON.parse(localStorage.getItem('ki-museum:pruefung') || 'null'); } catch (e) {}
 const alleRaeume = () => RAEUME.every((r, k) => roomDone(k + 1));
@@ -776,7 +817,44 @@ function spielPromptDetektiv(box, done, tok) {
   }
   fall();
 }
-const SPIELE = { 'trainieren': spielTrainieren, 'echt-oder-ki': spielEchtOderKI, 'prompt-detektiv': spielPromptDetektiv };
+// Spiel: Prompt-Werkstatt. Das Kind schreibt selbst einen Prompt und hakt die 4 W ab.
+// Der Computer sucht nur nach Hinweisen auf die 4 W, er bewertet nicht, ob der Prompt gut ist. Nichts wird gespeichert.
+function spielPromptWerkstatt(box, done, tok) {
+  const W = [
+    { k: 'Wer', t: 'Wer soll die KI sein? (eine Rolle)', bsp: '„Du bist eine geduldige Nachhilfelehrerin.“', re: /\bdu bist\b|\bsei\s+(ein|eine)\b|\bals\s+\S*(lehrer|expert|trainer|coach|profi|forscher|tierärzt)/i },
+    { k: 'Was', t: 'Was soll die KI tun? (die Aufgabe)', bsp: '„Erkläre mir, wie Delfine schlafen.“', re: /\b(erkläre?n?|erklär|schreib\w*|nenne?n?|gib|frag\w*|hilf|helfen|mach\w*|zeig\w*|übersetz\w*|fass\w*|vergleich\w*|prüf\w*|sammle?|erstell\w*|beschreib\w*|such\w*|finde?|liste?)\b/i },
+    { k: 'Wie', t: 'Wie soll die Antwort aussehen? (Länge, Form)', bsp: '„In 5 kurzen Sätzen mit einem Beispiel.“', re: /\d|\b(sätzen?|satz|stichpunkte?n?|liste|tabelle|schritte?n?|wörtern?|kurz\w*|einfach\w*|beispiel\w*|absätzen?|zeilen|punkten?|fragen)\b/i },
+    { k: 'Für wen', t: 'Für wen ist die Antwort? (wer sie liest)', bsp: '„Ich bin 12 und gehe in die 2. Klasse.“', re: /\bich bin\b|\bfür\s+(mich|kinder|schüler\w*|meine?n?|ein\w*|\d+)|\bklasse\b|\bjahre?\b|\bjährig/i }
+  ];
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const g = el('div', 'game'); box.replaceChildren(g);
+  const goal = el('div', 'g-goal'); goal.append(el('b', null, '🎯 Deine Aufgabe'), el('span', null, 'Du schreibst ein Referat über dein Lieblingstier. Schreib einen Prompt, mit dem dir die KI dabei hilft, ohne das Referat für dich zu schreiben.'));
+  const lab = el('label', 'g-label', '✏️ Dein Prompt'); const ta = el('textarea', 'g-text'); ta.rows = 4; ta.id = 'pw-text'; lab.htmlFor = 'pw-text';
+  ta.placeholder = 'Zum Beispiel: Du bist … Erkläre mir … in … Ich bin …'; ta.setAttribute('autocomplete', 'off'); ta.spellcheck = true;
+  const checks = el('fieldset', 'g-checks'); checks.appendChild(el('legend', null, 'Was steht in deinem Prompt? Hake ab:'));
+  const cb = W.map(w => { const l = el('label', 'g-check'), c = el('input'); c.type = 'checkbox'; l.append(c, ' ' + w.k + ': ', el('span', null, w.t)); checks.appendChild(l); return c; });
+  const go = el('button', 'g-btn main', 'Prompt prüfen'); go.style.width = '100%';
+  const out = el('div'); let versuche = 0;
+  g.append(el('b', 'g-tag', 'Spiel · Prompt-Werkstatt'), goal, lab, ta, checks, go, out,
+    el('p', 'g-hinweis', 'Dein Prompt wird nicht gespeichert und nicht verschickt. Der Computer sucht nur nach den 4 W. Ob dein Prompt richtig gut ist, besprichst du mit deiner Lehrkraft.'));
+  go.addEventListener('click', () => { if (tok()) return;
+    const t = ta.value.trim();
+    if (t.split(/\s+/).filter(Boolean).length < 5) { out.replaceChildren(el('p', 'fb no', 'Schreib zuerst einen Prompt mit mindestens 5 Wörtern.')); ta.focus(); return; }
+    versuche++;
+    const ul = el('ul', 'g-w'); let alle = true;
+    W.forEach((w, i) => { const da = w.re.test(t), hak = cb[i].checked;
+      if (da && hak) ul.appendChild(el('li', 'ok', '✔ ' + w.k + ' ist drin.'));
+      else if (da) { ul.appendChild(el('li', 'ok', '✔ ' + w.k + ' ist drin. Du hast nur vergessen, es abzuhaken.')); cb[i].checked = true; }
+      else { alle = false; ul.appendChild(el('li', 'no', (hak ? '⚠ Du hast „' + w.k + '“ abgehakt, aber ich finde es nicht. ' : '✘ Es fehlt noch: ' + w.k + '. ') + 'Zum Beispiel: ' + w.bsp)); } });
+    const kids = [ul];
+    if (alle) { snd.ok(); kiro('yay', 'Alle 4 W! Mit so einem Prompt kann ich richtig helfen.', 2500);
+      kids.unshift(el('p', 'fb ok', 'Super! Dein Prompt hat alle 4 W: Wer, Was, Wie und Für wen.')); }
+    else { snd.no(); kids.unshift(el('p', 'fb no', 'Fast! Ergänze, was fehlt, und prüf nochmal.')); }
+    if (alle || versuche >= 2) { const b = el('button', 'g-btn' + (alle ? ' main' : ''), alle ? 'Weiter zur Quizfrage ↓' : 'Später weiterüben, zur Quizfrage ↓'); b.style.width = '100%';
+      b.addEventListener('click', () => { if (!tok()) done(0); }); kids.push(b); }
+    out.replaceChildren(...kids); out.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); });
+}
+const SPIELE = { 'trainieren': spielTrainieren, 'echt-oder-ki': spielEchtOderKI, 'prompt-detektiv': spielPromptDetektiv, 'prompt-werkstatt': spielPromptWerkstatt };
 
 /* ---------- Karte / Panel ---------- */
 let current = -1, cardTok = 0, opener = null;
@@ -952,6 +1030,19 @@ function openRaeume() {
   $('raeume').showModal();
 }
 $('ra-close').addEventListener('click', () => $('raeume').close());
+// KI-Wörterbuch (Inhalte in exponate.js unter WOERTERBUCH)
+function openWoerter() { const dl = $('wo-liste'); dl.replaceChildren();
+  [...WOERTERBUCH].sort((a, b) => a.wort.localeCompare(b.wort, 'de')).forEach(w => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd'), b = document.createElement('button');
+    b.className = 'w-hoer'; b.textContent = '🔈'; b.setAttribute('aria-label', w.wort + ' vorlesen');
+    b.addEventListener('click', () => stimme.speak(w.wort + '. ' + w.erklaerung, { kiro: false, force: true }));
+    dt.append(w.wort, b); dd.textContent = w.erklaerung; dl.append(dt, dd); });
+  $('woerter').showModal(); }
+$('wo-close').addEventListener('click', () => $('woerter').close());
+$('woerter').addEventListener('close', () => stimme.stop());
+$('ra-woerter').addEventListener('click', () => { $('raeume').close(); openWoerter(); });
+$('p-woerter').addEventListener('click', openWoerter);
+$('p-woerter').hidden = $('ra-woerter').hidden = !WOERTERBUCH.length;
 
 /* ---------- Führerscheinprüfung (Theorie aus exponate.js) ---------- */
 const pdlg = $('pruefung');

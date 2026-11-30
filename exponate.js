@@ -4,7 +4,7 @@
 // Pro Exponat: id (nur a-z, 0-9, -, überall einmalig), titel, farbe, motiv, text, merke,
 // frage, antworten (genau 3), richtig (0, 1 oder 2), erklaerung,
 // kiro (ein Satz, den Roboter Kiro beim Plakat sagt),
-// spiel (optional: 'trainieren', 'echt-oder-ki' oder 'prompt-detektiv'),
+// spiel (optional: 'trainieren', 'echt-oder-ki', 'prompt-detektiv' oder 'prompt-werkstatt'),
 // filme (optional: [{ titel, quelle, url, bis, zusatz }]: nur geprüfte deutsche Filme, "bis" = online bis, zusatz: true = langer Film),
 //   Pro Film optional ein freiwilliges Film-Quiz (sperrt nichts):
 //   quiz: { achte: 'Worauf die Kinder beim Schauen achten sollen', fragen: [{ frage, antworten: [...], richtig, erklaerung }] }
@@ -256,6 +256,7 @@ export const RAEUME = [
         id: 'rolle-geben',
         kiro: 'Sag mir, wer ich sein soll. Dann weiß ich, wie ich antworten soll!',
         titel: 'Die 4-W-Formel',
+        spiel: 'prompt-werkstatt',
         farbe: '#7b61ff',
         motiv: 'mensch',
         text: 'Ein starker Prompt hat 4 W: Wer, Was, Wie und Für wen. Beim „Wer“ gibst du der KI eine Rolle: „Du bist ein geduldiger Mathe-Nachhilfelehrer.“ Beim „Was“ sagst du die Aufgabe, beim „Wie“ Länge und Form. Beim „Für wen“ sagst du, wer den Text liest: „Ich bin in der 2. Klasse und schreibe morgen eine Schularbeit.“',
@@ -918,3 +919,23 @@ export const PRUEFUNG = {
     ]
   }
 };
+
+// KI-Wörterbuch: schwere Wörter einfach erklärt (Knopf „📖 Wörter“ beim Plakat und in der Raumübersicht).
+// Pro Eintrag: wort, erklaerung (1–2 kurze Sätze). Die Reihenfolge im Museum ist alphabetisch.
+export const WOERTERBUCH = [
+  { wort: 'Künstliche Intelligenz (KI)', erklaerung: 'Computerprogramme, die aus sehr vielen Beispielen Muster lernen. Sie denken und fühlen nicht wie ein Mensch.' },
+  { wort: 'Trainingsdaten', erklaerung: 'Die Beispiele, aus denen eine KI lernt. Sind sie schlecht oder einseitig, macht die KI Fehler.' },
+  { wort: 'Algorithmus', erklaerung: 'Eine genaue Schritt-für-Schritt-Anleitung, die ein Computer befolgt. Wie ein Kochrezept.' },
+  { wort: 'Empfehlungs-KI', erklaerung: 'KI, die dir Videos, Lieder oder Produkte vorschlägt. Sie lernt aus jedem Klick und will, dass du lange in der App bleibst.' },
+  { wort: 'Chatbot', erklaerung: 'Ein Programm, mit dem man schreiben kann wie mit einem Menschen. Es sagt immer das nächste passende Wort voraus.' },
+  { wort: 'Prompt', erklaerung: 'Deine Anweisung oder Frage an die KI. Ein guter Prompt sagt: Wer, Was, Wie und Für wen.' },
+  { wort: 'Halluzination', erklaerung: 'Die KI erfindet etwas und klingt dabei ganz sicher. Darum wichtige Fakten immer prüfen.' },
+  { wort: 'Deepfake', erklaerung: 'Ein mit KI gefälschtes Bild, Video oder eine gefälschte Stimme, die echt wirkt.' },
+  { wort: 'Bias', erklaerung: 'Eine Verzerrung, ein Vorurteil. Die KI übernimmt es aus einseitigen Daten und behandelt dann manche Menschen unfair.' },
+  { wort: 'Persönliche Daten', erklaerung: 'Alles, was zeigt, wer du bist: Name, Adresse, Telefonnummer, Passwort, Fotos. Sie gehören nicht in eine KI-App.' },
+  { wort: 'Quelle', erklaerung: 'Woher eine Information stammt. Eine gute Quelle zeigt, wer etwas geschrieben hat und wann.' },
+  { wort: 'Urheberrecht', erklaerung: 'Wer ein Bild, ein Lied oder einen Text macht, dem gehört das Werk. Andere dürfen es nur mit Erlaubnis nutzen.' },
+  { wort: 'Creative Commons (CC)', erklaerung: 'Freigaben, mit denen Urheber ihre Werke teilen. CC0 heißt: frei nutzbar. CC BY heißt: frei, aber den Namen nennen.' },
+  { wort: 'Cybermobbing', erklaerung: 'Wenn jemand im Internet oder am Handy immer wieder fertiggemacht wird, zum Beispiel mit peinlichen Bildern.' },
+  { wort: 'Sprachassistent', erklaerung: 'Ein Programm, das auf deine Stimme hört und antwortet. Oft schickt es deine Aufnahme ins Internet.' }
+];

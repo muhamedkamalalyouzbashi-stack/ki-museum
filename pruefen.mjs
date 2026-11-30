@@ -5,7 +5,7 @@
 
 const MOTIVE = ['alltag', 'arzt', 'bild', 'blitz', 'chat', 'check', 'controller', 'gesicht', 'herz', 'karte', 'lernen',
   'mensch', 'netz', 'prompt', 'quelle', 'schloss', 'schule', 'sprache', 'stimme', 'waage'];
-const SPIELE = ['trainieren', 'echt-oder-ki', 'prompt-detektiv'];
+const SPIELE = ['trainieren', 'echt-oder-ki', 'prompt-detektiv', 'prompt-werkstatt'];
 const PFLICHT = ['id', 'titel', 'farbe', 'motiv', 'text', 'merke', 'frage', 'antworten', 'richtig', 'erklaerung'];
 
 const fehler = [], hinweise = [];
@@ -81,6 +81,16 @@ else RAEUME.forEach((r, k) => {
     (e.links || []).forEach((l, j) => { if (!istUrl(l.url)) rot(ort + ', Link ' + (j + 1) + ': beginnt nicht mit https://'); });
   });
 });
+
+// Wörterbuch
+const W = daten.WOERTERBUCH;
+if (W !== undefined) {
+  if (!Array.isArray(W)) rot('WOERTERBUCH muss eine Liste [ … ] sein.');
+  else { const gesehen = new Set();
+    W.forEach((w, i) => { const o = 'Wörterbuch, Eintrag ' + (i + 1) + (w && w.wort ? ' („' + w.wort + '“)' : '');
+      if (!w || !w.wort) rot(o + ': „wort“ fehlt.'); if (!w || !w.erklaerung) rot(o + ': „erklaerung“ fehlt.');
+      if (w && w.wort) { if (gesehen.has(w.wort.toLowerCase())) gelb(o + ': das Wort steht doppelt im Wörterbuch.'); gesehen.add(w.wort.toLowerCase()); } }); }
+}
 
 // Prüfung
 if (!PRUEFUNG) rot('PRUEFUNG fehlt.');

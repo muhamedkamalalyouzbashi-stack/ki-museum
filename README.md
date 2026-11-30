@@ -29,7 +29,7 @@ Das Museum speichert nur den Spielfortschritt im Browser des Geräts (localStora
 
 ## Inhalte bearbeiten
 
-Alle Texte, Lernziele, Quizfragen, Filme, Links und die Prüfungsfragen stehen in `exponate.js`. Jeder Raum braucht mindestens 3 Exponate.
+Alle Texte, Lernziele, Quizfragen, Filme, Links, das KI-Wörterbuch und die Prüfungsfragen stehen in `exponate.js`. Jeder Raum braucht mindestens 3 Exponate.
 
 Nach jeder Änderung im Terminal im Ordner `ki-museum` prüfen:
 
