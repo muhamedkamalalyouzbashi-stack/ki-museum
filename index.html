@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Museum</title>
+<meta name="description" content="Ein begehbares 3D-Museum zum KI-Führerschein für 10- bis 14-Jährige: 8 Räume, Spiele, Filme, Prüfung und Zertifikat. Ohne Login, kostenlos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KI-Museum · KI-Führerschein für 10- bis 14-Jährige">
+<meta property="og:description" content="Ein begehbares 3D-Museum zum KI-Führerschein für 10- bis 14-Jährige: 8 Räume, Spiele, Filme, Prüfung und Zertifikat. Ohne Login, kostenlos.">
+<meta property="og:url" content="https://muhamedkamalalyouzbashi-stack.github.io/ki-museum/">
+<meta property="og:image" content="https://muhamedkamalalyouzbashi-stack.github.io/ki-museum/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D-Halle des KI-Museums mit dem Roboter Kiro und Plakaten zu Raum 1: Was ist KI?">
+<meta property="og:locale" content="de_AT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
 <style>
 /* VOICE: freundlich, klar, für 10- bis 14-Jährige; kurze Sätze, keine Fachsprache ohne Erklärung.
    IDEA: ein kleiner Museumssaal; jedes Exponat ist ein Plakat mit Lampe, die beim richtigen Quiz angeht.
@@ -395,6 +407,7 @@ body.intro .top,body.intro .nav,body.intro .hint,body.intro .bubble{visibility:h
   <label class="l-feld">Name<input id="l-name" autocomplete="off"></label>
   <label class="l-feld">Führerschein-Nr. oder Raum-Code<input id="l-code" autocomplete="off" placeholder="KI-XXX-XXX oder R3-XXXX"></label>
   <p class="fb" id="l-erg" aria-live="polite"></p>
+  <div class="u-note" id="l-filme" style="text-align:left"></div>
   <div class="u-btns"><button class="main" id="l-check">Prüfen</button><button id="l-close">Schließen</button></div>
 </dialog>
 
@@ -805,15 +818,19 @@ function renderQuiz(e) {
     }); box.appendChild(b); });
   if (solved.has(e.id)) { box.children[e.richtig].classList.add('right'); fb.textContent = 'Schon gelöst: ' + e.erklaerung; fb.className = 'fb ok'; }
 }
+// Filme mit "bis"-Datum (T.M.JJJJ) verschwinden nach diesem Tag. Zum Testen: ?heute=2028-05-02
+const bisDatum = s => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s || '').trim()); return m ? new Date(+m[3], m[2] - 1, +m[1], 23, 59, 59) : null; };
+const HEUTE = (() => { const q = new URLSearchParams(location.search).get('heute'), d = q ? new Date(q) : new Date(); return isNaN(d) ? new Date() : d; })();
+const filmOnline = f => { const d = bisDatum(f.bis); return !d || d >= HEUTE; };
 // Filme und Links: nur geprüfte Seiten aus exponate.js, öffnen in einem neuen Tab
 function renderMedien(e) {
-  const box = $('p-medien'); box.replaceChildren(); const items = [];
+  const box = $('p-medien'); box.replaceChildren(); const items = [], filme = (e.filme || []).filter(filmOnline);
   // Kurze Filme zuerst; lange (zusatz: true) danach, mit Hinweis
-  for (const f of [...(e.filme || [])].sort((a, b) => !!a.zusatz - !!b.zusatz))
+  for (const f of [...filme].sort((a, b) => !!a.zusatz - !!b.zusatz))
     items.push(['🎬 ', f.titel, f.url, (f.zusatz ? 'Langer Film, gut für zu Hause · ' : '') + f.quelle + (f.bis ? ' · online bis ' + f.bis : ''), f]);
   for (const l of e.links || []) items.push(['🔗 ', l.titel, l.url, new URL(l.url).hostname.replace(/^www\./, '')]);
   box.hidden = !items.length; if (!items.length) return;
-  const h = document.createElement('b'); h.textContent = e.filme ? 'Film ansehen' : 'Mehr dazu'; box.appendChild(h);
+  const h = document.createElement('b'); h.textContent = filme.length ? 'Film ansehen' : 'Mehr dazu'; box.appendChild(h);
   for (const [ico, t, url, info, f] of items) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = ico + t; const s = document.createElement('span'); s.textContent = info; a.appendChild(s); box.appendChild(a);
     if (f && f.quiz && f.quiz.fragen && f.quiz.fragen.length) box.appendChild(filmQuiz(f)); }
@@ -1018,7 +1035,18 @@ $('z-close').addEventListener('click', () => zdlg.close());
 
 /* ---------- Für Lehrkräfte: Prüfcode kontrollieren ---------- */
 const ldlg = $('lehrer');
-function openLehrer() { $('l-erg').textContent = ''; ldlg.showModal(); }
+function openLehrer() { $('l-erg').textContent = ''; renderFilmStatus(); ldlg.showModal(); }
+// Für Lehrkräfte: Filme, die abgelaufen sind oder in den nächsten 6 Monaten ablaufen
+function renderFilmStatus() {
+  const grenze = new Date(HEUTE); grenze.setMonth(grenze.getMonth() + 6); const liste = [];
+  RAEUME.forEach((r, k) => r.exponate.forEach(e => (e.filme || []).forEach(f => { const d = bisDatum(f.bis);
+    if (d && d < grenze) liste.push({ d, t: (d < HEUTE ? 'Abgelaufen und ausgeblendet: ' : 'Läuft bald ab: ') + '„' + f.titel + '“ (online bis ' + f.bis + ') · Raum ' + (k + 1) + ', ' + e.titel }); })));
+  const box = $('l-filme'); box.replaceChildren();
+  const b = document.createElement('b'); b.textContent = '🎬 Filme: '; box.appendChild(b);
+  if (!liste.length) { box.append('Alle Filme sind noch mindestens 6 Monate online.'); return; }
+  box.append('Diese Filme bitte in exponate.js ersetzen oder entfernen:');
+  const ul = document.createElement('ul'); liste.sort((x, y) => x.d - y.d).forEach(x => { const li = document.createElement('li'); li.textContent = x.t; ul.appendChild(li); }); box.appendChild(ul);
+}
 $('l-check').addEventListener('click', () => { const n = $('l-name').value, c = $('l-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), erg = $('l-erg');
   if (!n.trim() || !c) { erg.className = 'fb no'; erg.textContent = 'Bitte Name und Code eingeben.'; return; }
   const raum = /^R(\d)/.exec(c), nr = raum ? +raum[1] : 0;

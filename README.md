@@ -31,6 +31,14 @@ Das Museum speichert nur den Spielfortschritt im Browser des Geräts (localStora
 
 Alle Texte, Lernziele, Quizfragen, Filme, Links und die Prüfungsfragen stehen in `exponate.js`. Jeder Raum braucht mindestens 3 Exponate.
 
+Nach jeder Änderung im Terminal im Ordner `ki-museum` prüfen:
+
+```
+node pruefen.mjs
+```
+
+Das Skript meldet Fehler in einfachen Worten (z. B. doppelte id, falsche Nummer bei „richtig“, fehlendes Komma mit Zeilenangabe) und warnt vor Filmen, die in den nächsten 6 Monaten ablaufen. Abgelaufene Filme blendet das Museum automatisch aus; Lehrkräfte sehen sie unter „Für Lehrkräfte: Code kontrollieren“.
+
 ## Für Lehrkräfte
 
 Nach jedem Raum bekommt das Kind einen **Raum-Code** (z. B. `R3-XXXX`), am Ende die **Führerschein-Nr.** (`KI-XXX-XXX`). Beide lassen sich im Museum unter „Für Lehrkräfte: Code kontrollieren“ (Listenansicht, ganz unten) mit dem Vornamen prüfen.
